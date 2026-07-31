@@ -89,6 +89,13 @@ export function BookingForm() {
   const avisoMaletas =
     values.modelo !== "Cualquiera" && Number(values.maletas) > (modeloInfo?.maletas ?? 0);
 
+  // Error en vivo: los pasajeros superan la capacidad del modelo elegido.
+  // Ademas de bloquearse al enviar (superRefine en el schema), se muestra al escribir.
+  const errorPasajeros =
+    values.modelo !== "Cualquiera" && Number(values.pasajeros) > (modeloInfo?.pax ?? 4)
+      ? `Este modelo admite maximo ${modeloInfo?.pax} pasajeros`
+      : null;
+
   // El schema se construye con las horas ocupadas actuales para validar en firme
   // al enviar (defensa contra una reserva concurrente entre render y submit).
   const bookingSchema = useMemo(
@@ -411,6 +418,7 @@ export function BookingForm() {
           value={values.pasajeros}
           onChange={(e) => update("pasajeros", e.target.value)}
         />
+        {errorPasajeros && <p className="mt-1 text-xs text-destructive">{errorPasajeros}</p>}
         {errors.pasajeros && <p className="mt-1 text-xs text-destructive">{errors.pasajeros}</p>}
       </div>
 
