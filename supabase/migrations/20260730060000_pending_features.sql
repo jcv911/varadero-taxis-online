@@ -178,9 +178,9 @@ BEGIN
 
   v_capacidad := public.slot_capacidad();
   SELECT count(*) INTO v_ocupadas
-  FROM public.reservas
-  WHERE fecha = p_fecha AND hora = p_hora
-    AND estado IN ('pendiente', 'confirmada', 'en_camino');
+  FROM public.reservas r
+  WHERE r.fecha = p_fecha AND r.hora = p_hora
+    AND r.estado IN ('pendiente', 'confirmada', 'en_camino');
 
   IF v_ocupadas >= v_capacidad THEN
     RAISE EXCEPTION 'Horario no disponible';

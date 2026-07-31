@@ -4,6 +4,7 @@ import c200 from "@/assets/c200.jpg";
 import b180 from "@/assets/b180.jpg";
 import gla180 from "@/assets/gla180.jpg";
 import { BookingForm } from "@/components/BookingForm";
+import { precioDesde } from "@/lib/fleet";
 
 const TITLE = "Taxi Varadero Cuba | Mercedes-Benz amarillos con techo blanco";
 const DESCRIPTION =
@@ -30,7 +31,6 @@ const fleet = [
     year: "2015 - 2018",
     pax: "4 pasajeros / 3 maletas",
     text: "Sedan ejecutivo para traslados desde el aeropuerto Juan Gualberto Gomez, negocios y parejas.",
-    price: "desde 25 USD",
   },
   {
     img: b180,
@@ -38,7 +38,6 @@ const fleet = [
     year: "2016 - 2018",
     pax: "4 pasajeros / 4 maletas",
     text: "Amplio y comodo, ideal para familias con equipaje o compras en la ciudad.",
-    price: "desde 22 USD",
   },
   {
     img: gla180,
@@ -46,7 +45,6 @@ const fleet = [
     year: "2017 - 2018",
     pax: "4 pasajeros / 4 maletas",
     text: "SUV con altura extra para excursiones a Matanzas, Cardenas y el Valle de Yumuri.",
-    price: "desde 30 USD",
   },
 ];
 
@@ -181,7 +179,9 @@ function Index() {
                 <h3 className="mt-2 text-2xl">{car.name}</h3>
                 <p className="mt-1 text-sm font-semibold text-muted-foreground">{car.pax}</p>
                 <p className="mt-3 text-sm text-muted-foreground">{car.text}</p>
-                <p className="mt-5 font-display text-2xl text-secondary">{car.price}</p>
+                <p className="mt-5 font-display text-2xl text-secondary">
+                  {precioDesde(car.name) ?? "Consultar precio"}
+                </p>
               </div>
             </article>
           ))}
