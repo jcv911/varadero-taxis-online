@@ -251,6 +251,176 @@ bloqueResaltado(
   "Varadero Taxi Dreams convierte una operacion de taxis en un negocio moderno, controlado y preparado para crecer. Todo desde una web, un panel y un movil.",
 );
 
+// ============================ MOCKUPS ============================
+doc.addPage();
+y = M;
+tituloSeccion("6. Vista previa del sistema");
+
+// --- Mockup 1: Landing ---
+saltarPaginaSiFalta(90);
+y += 2;
+doc.setDrawColor(...NEGRO);
+doc.setLineWidth(0.3);
+doc.roundedRect(M, y, W - M * 2, 78, 4, 4, "S");
+// Barra superior (nav)
+doc.setFillColor(...NEGRO);
+doc.roundedRect(M + 1, y + 1, W - M * 2 - 2, 8, 2, 2, "F");
+doc.setTextColor(...AMARILLO);
+doc.setFont("helvetica", "bold");
+doc.setFontSize(8);
+doc.text("TAXIVARADERO", M + 5, y + 6.5);
+doc.setTextColor(...NEGRO);
+doc.setFont("helvetica", "normal");
+doc.setFontSize(7);
+doc.text("Seguimiento      [ Reservar ]", W - M - 5, y + 6.5, { align: "right" });
+// Hero
+doc.setTextColor(...NEGRO);
+doc.setFont("helvetica", "bold");
+doc.setFontSize(13);
+doc.text("Taxi privado en Varadero, Cuba", M + 6, y + 26);
+doc.setFont("helvetica", "normal");
+doc.setFontSize(8);
+doc.setTextColor(...GRIS);
+doc.text("Mercedes-Benz C200, B180 y GLA180. Precio cerrado, aire acondicionado.", M + 6, y + 34);
+doc.setFillColor(...AMARILLO);
+doc.roundedRect(M + 6, y + 40, 52, 8, 4, 4, "F");
+doc.setTextColor(...NEGRO);
+doc.setFont("helvetica", "bold");
+doc.setFontSize(8);
+doc.text("Pedir un taxi ahora", M + 9, y + 46);
+// Flota (3 tarjetas)
+doc.setFontSize(7);
+const tarjetasX = [M + 6, M + 6 + (W - M * 2 - 12) / 3 + 1, M + 6 + 2 * ((W - M * 2 - 12) / 3 + 1)];
+for (const tx of tarjetasX) {
+  doc.setFillColor(...AMARILLO_SUAVE);
+  doc.roundedRect(tx, y + 52, (W - M * 2 - 12) / 3, 21, 2, 2, "F");
+  doc.setTextColor(...NEGRO);
+  doc.setFont("helvetica", "bold");
+  doc.text("C200", tx + 3, y + 59);
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(...GRIS);
+  doc.text("4 pax", tx + 3, y + 64);
+  doc.text("desde 25 USD", tx + 3, y + 69);
+}
+y += 84;
+
+// --- Mockup 2: Panel admin ---
+saltarPaginaSiFalta(90);
+y += 4;
+doc.roundedRect(M, y, W - M * 2, 74, 4, 4, "S");
+doc.setFillColor(...NEGRO);
+doc.roundedRect(M + 1, y + 1, W - M * 2 - 2, 8, 2, 2, "F");
+doc.setTextColor(...AMARILLO);
+doc.setFont("helvetica", "bold");
+doc.setFontSize(8);
+doc.text("Panel de administracion - /gestion", M + 5, y + 6.5);
+// Contadores
+doc.setFillColor(...AMARILLO_SUAVE);
+doc.roundedRect(M + 4, y + 12, 40, 14, 2, 2, "F");
+doc.setTextColor(...NEGRO);
+doc.setFont("helvetica", "bold");
+doc.setFontSize(10);
+doc.text("Hoy 2", M + 7, y + 18);
+doc.setFont("helvetica", "normal");
+doc.setFontSize(7);
+doc.text("Reservas del dia", M + 7, y + 23);
+doc.roundedRect(M + 47, y + 12, 40, 14, 2, 2, "F");
+doc.setFont("helvetica", "bold");
+doc.setFontSize(10);
+doc.text("Mes 15", M + 50, y + 18);
+doc.setFont("helvetica", "normal");
+doc.setFontSize(7);
+doc.text("Este mes", M + 50, y + 23);
+doc.roundedRect(M + 90, y + 12, 40, 14, 2, 2, "F");
+doc.setFont("helvetica", "bold");
+doc.setFontSize(10);
+doc.text("Total 40", M + 93, y + 18);
+doc.setFont("helvetica", "normal");
+doc.setFontSize(7);
+doc.text("Todas", M + 93, y + 23);
+// Tabla de reservas (simplificada)
+const filasY = [y + 33, y + 41, y + 49, y + 57];
+const filasX = M + 4;
+doc.setFont("helvetica", "bold");
+doc.setFontSize(7);
+doc.setTextColor(...GRIS);
+doc.text("CODIGO   PASAJERO      RUTA                  ESTADO", filasX, y + 31);
+const data = [
+  ["VRD-A7K2PX", "Ana", "Aeropuerto-Hotel", "Confirmada"],
+  ["VRD-67YPPR", "Jonny", "Aeropuerto-Hotel", "Pendiente"],
+  ["VRD-H8KFRM", "Carla", "Varadero-Habana", "En camino"],
+  ["VRD-9MXNBF", "Luis", "Hotel-Varadero", "Completada"],
+];
+for (let i = 0; i < data.length; i++) {
+  doc.setFont("helvetica", i === 0 ? "bold" : "normal");
+  doc.setFontSize(7);
+  doc.setTextColor(...NEGRO);
+  doc.text(data[i][0], filasX, filasY[i]);
+  doc.text(data[i][1], filasX + 30, filasY[i]);
+  doc.text(data[i][2], filasX + 60, filasY[i]);
+  // Badge de estado
+  doc.setFillColor(...(i % 2 === 0 ? AMARILLO : [230, 230, 230]));
+  doc.roundedRect(filasX + 110, filasY[i] - 4, 30, 7, 3, 3, "F");
+  doc.setTextColor(...NEGRO);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(6);
+  doc.text(data[i][3], filasX + 113, filasY[i]);
+}
+y += 80;
+
+// --- Mockup 3: Seguimiento ---
+saltarPaginaSiFalta(70);
+y += 4;
+doc.roundedRect(M, y, W - M * 2, 62, 4, 4, "S");
+doc.setFillColor(...AMARILLO);
+doc.roundedRect(M + 1, y + 1, W - M * 2 - 2, 8, 2, 2, "F");
+doc.setTextColor(...NEGRO);
+doc.setFont("helvetica", "bold");
+doc.setFontSize(8);
+doc.text("Seguimiento de reserva - /seguimiento", M + 5, y + 6.5);
+doc.setFont("helvetica", "normal");
+doc.setFontSize(7);
+doc.text("Ingresa tu codigo VRD-...", M + 5, y + 14);
+// Input
+doc.setFillColor(...AMARILLO_SUAVE);
+doc.roundedRect(M + 5, y + 18, 60, 9, 2, 2, "F");
+doc.setTextColor(...GRIS);
+doc.text("VRD-A7K2PX", M + 8, y + 24);
+doc.setFillColor(...NEGRO);
+doc.roundedRect(M + 68, y + 18, 28, 9, 2, 2, "F");
+doc.setTextColor(...AMARILLO);
+doc.setFont("helvetica", "bold");
+doc.text("Consultar", M + 72, y + 24);
+// Datos de la reserva
+doc.setTextColor(...NEGRO);
+doc.setFont("helvetica", "bold");
+doc.setFontSize(9);
+doc.text("VRD-A7K2PX", M + 5, y + 37);
+doc.setFont("helvetica", "normal");
+doc.setFontSize(7);
+doc.setTextColor(...GRIS);
+doc.text("Ana - Aeropuerto Varadero -> Hotel Varadero", M + 5, y + 43);
+doc.text("Fecha 2026-08-01 15:00 | Modelo C200 | 2 pasajeros", M + 5, y + 48);
+// Stepper
+const pasos = ["Pendiente", "Confirmada", "En camino", "Completada"];
+const pasoActivo = 2; // "En camino"
+const pX0 = M + 5;
+const pasoW = (W - M * 2 - 10) / 4;
+for (let i = 0; i < 4; i++) {
+  const activo = i <= pasoActivo;
+  doc.setFillColor(...(activo ? [242, 185, 15] : [220, 220, 220]));
+  doc.circle(pX0 + i * pasoW + 4, y + 55, 3, "F");
+  doc.setTextColor(...(activo ? NEGRO : GRIS));
+  doc.setFont("helvetica", i === pasoActivo ? "bold" : "normal");
+  doc.setFontSize(6.5);
+  doc.text(pasos[i], pX0 + i * pasoW + 10, y + 55.5);
+}
+y += 68;
+
+parrafo(
+  "El sistema es totalmente responsive: se ve y funciona igual de bien en movil, tablet y escritorio.",
+);
+
 // ============================ CIERRE ============================
 doc.addPage();
 doc.setFillColor(...AMARILLO);
