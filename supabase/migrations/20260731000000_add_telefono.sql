@@ -68,6 +68,8 @@ END;
 $$;
 
 -- 3. listar_reservas: devuelve telefono.
+-- El tipo de retorno cambia (se agrega telefono), asi que primero se borra la funcion vieja.
+DROP FUNCTION IF EXISTS public.listar_reservas(text);
 CREATE OR REPLACE FUNCTION public.listar_reservas(p_pin text)
 RETURNS TABLE (
   codigo text, nombre text, fecha date, hora text, recogida text, destino text,
