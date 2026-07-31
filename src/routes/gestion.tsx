@@ -32,7 +32,7 @@ const PIN_KEY = "vt_admin_pin";
 
 const TABS = ["todas", ...PASOS, "cancelada"] as const;
 
-export const Route = createFileRoute("/admin")({
+export const Route = createFileRoute("/gestion")({
   head: () => ({
     meta: [{ title: TITLE }],
   }),

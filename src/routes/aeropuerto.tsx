@@ -148,12 +148,6 @@ function Aeropuerto() {
 
       <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">
         <p>Taxi Varadero - Autopista Sur, Varadero, Matanzas, Cuba</p>
-        <Link
-          to="/admin"
-          className="mt-2 inline-block text-xs uppercase tracking-widest text-muted-foreground/60"
-        >
-          Acceso admin
-        </Link>
       </footer>
     </main>
   );

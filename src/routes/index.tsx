@@ -303,9 +303,6 @@ function Index() {
           <Link to="/seguimiento" className="transition hover:text-foreground">
             Seguimiento
           </Link>
-          <Link to="/admin" className="transition hover:text-foreground">
-            Acceso admin
-          </Link>
         </div>
       </footer>
     </main>
