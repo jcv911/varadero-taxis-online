@@ -140,6 +140,40 @@ export type Database = {
           updated_at: string
         }[]
       }
+      editar_reserva: {
+        Args: {
+          p_codigo: string
+          p_destino: string
+          p_fecha: string
+          p_hora: string
+          p_modelo: string
+          p_nombre: string
+          p_notas?: string
+          p_pasajeros: number
+          p_pin: string
+          p_recogida: string
+          p_telefono?: string
+        }
+        Returns: {
+          codigo: string
+          created_at: string
+          destino: string
+          estado: string
+          fecha: string
+          hora: string
+          modelo: string
+          nombre: string
+          notas: string | null
+          pasajeros: number
+          recogida: string
+          telefono: string | null
+          updated_at: string
+        }[]
+      }
+      eliminar_reserva: {
+        Args: { p_codigo: string; p_pin: string }
+        Returns: { codigo: string }[]
+      }
       crear_reserva: {
         Args: {
           p_destino: string

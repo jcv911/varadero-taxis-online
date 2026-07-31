@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   actualizarEstado,
+  editarReserva,
+  eliminarReserva,
   estadoInfo,
   listarReservas,
   PASOS,
@@ -41,7 +43,9 @@ const fieldClass =
   "w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/40";
 
 function Admin() {
-  const [pin, setPin] = useState(() => sessionStorage.getItem(PIN_KEY) ?? "");
+  const [pin, setPin] = useState(
+    () => (typeof window !== "undefined" ? sessionStorage.getItem(PIN_KEY) ?? "" : ""),
+  );
   const [pinInput, setPinInput] = useState("");
   const [loginError, setLoginError] = useState<string | null>(null);
   const [intentando, setIntentando] = useState(false);
@@ -50,6 +54,8 @@ function Admin() {
   const [seccion, setSeccion] = useState<"reservas" | "modelos">("reservas");
   const [editando, setEditando] = useState<Modelo | null>(null);
   const [creando, setCreando] = useState(false);
+  const [editandoReserva, setEditandoReserva] = useState<Reserva | null>(null);
+  const [confirmarEliminar, setConfirmarEliminar] = useState<Reserva | null>(null);
 
   const queryClient = useQueryClient();
 
@@ -110,6 +116,32 @@ function Admin() {
       toast.success("Estado actualizado");
     },
     onError: (err) => toast.error("No se pudo actualizar: " + err.message),
+  });
+
+  const editarMutation = useMutation({
+    mutationFn: ({
+      codigo,
+      input,
+    }: {
+      codigo: string;
+      input: Parameters<typeof editarReserva>[2];
+    }) => editarReserva(pin, codigo, input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-reservas"] });
+      toast.success("Reserva actualizada");
+      setEditandoReserva(null);
+    },
+    onError: (err) => toast.error("No se pudo editar: " + err.message),
+  });
+
+  const eliminarReservaMutation = useMutation({
+    mutationFn: (codigo: string) => eliminarReserva(pin, codigo),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-reservas"] });
+      toast.success("Reserva eliminada");
+      setConfirmarEliminar(null);
+    },
+    onError: (err) => toast.error("No se pudo eliminar: " + err.message),
   });
 
   const guardarMutation = useMutation({
@@ -324,11 +356,34 @@ function Admin() {
                     onCambiar={(estado) =>
                       updateMutation.mutate({ codigo: r.codigo, estado })
                     }
+                    onEditar={() => setEditandoReserva(r)}
+                    onEliminar={() => setConfirmarEliminar(r)}
                   />
                 ))}
               </TableBody>
             </Table>
           </div>
+        )}
+
+        {editandoReserva && (
+          <FormularioEditarReserva
+            reserva={editandoReserva}
+            modelos={modelos}
+            guardando={editarMutation.isPending}
+            onCancel={() => setEditandoReserva(null)}
+            onGuardar={(input) =>
+              editarMutation.mutate({ codigo: editandoReserva.codigo, input })
+            }
+          />
+        )}
+
+        {confirmarEliminar && (
+          <ConfirmarEliminar
+            reserva={confirmarEliminar}
+            eliminando={eliminarReservaMutation.isPending}
+            onCancel={() => setConfirmarEliminar(null)}
+            onConfirmar={() => eliminarReservaMutation.mutate(confirmarEliminar.codigo)}
+          />
         )}
         </>
         )}
@@ -725,10 +780,14 @@ function FilaReserva({
   reserva,
   ocupado,
   onCambiar,
+  onEditar,
+  onEliminar,
 }: {
   reserva: Reserva;
   ocupado: boolean;
   onCambiar: (estado: string) => void;
+  onEditar: () => void;
+  onEliminar: () => void;
 }) {
   const [detalle, setDetalle] = useState(false);
   const info = estadoInfo(reserva.estado);
@@ -768,6 +827,20 @@ function FilaReserva({
               className="rounded-full border border-border px-4 py-1.5 text-xs font-semibold transition hover:border-ring"
             >
               {detalle ? "Ocultar" : "Ver detalles"}
+            </button>
+            <button
+              type="button"
+              onClick={onEditar}
+              className="rounded-full border border-border px-4 py-1.5 text-xs font-semibold transition hover:border-ring"
+            >
+              Editar
+            </button>
+            <button
+              type="button"
+              onClick={onEliminar}
+              className="rounded-full border border-destructive/40 px-4 py-1.5 text-xs font-semibold text-destructive transition hover:bg-destructive/10"
+            >
+              Eliminar
             </button>
             {siguiente && (
               <button
@@ -819,6 +892,172 @@ function Detalle({ label, value }: { label: string; value: string }) {
     <div>
       <dt className="text-xs font-semibold uppercase tracking-widest text-secondary">{label}</dt>
       <dd className="mt-1 text-sm">{value}</dd>
+    </div>
+  );
+}
+
+function FormularioEditarReserva({
+  reserva,
+  modelos,
+  guardando,
+  onCancel,
+  onGuardar,
+}: {
+  reserva: Reserva;
+  modelos: Modelo[];
+  guardando: boolean;
+  onCancel: () => void;
+  onGuardar: (input: Parameters<typeof editarReserva>[2]) => void;
+}) {
+  const [nombre, setNombre] = useState(reserva.nombre);
+  const [telefono, setTelefono] = useState(reserva.telefono ?? "");
+  const [recogida, setRecogida] = useState(reserva.recogida);
+  const [destino, setDestino] = useState(reserva.destino);
+  const [fecha, setFecha] = useState(reserva.fecha);
+  const [hora, setHora] = useState(reserva.hora);
+  const [pasajeros, setPasajeros] = useState(String(reserva.pasajeros));
+  const [modelo, setModelo] = useState(reserva.modelo);
+  const [notas, setNotas] = useState(reserva.notas ?? "");
+  const [error, setError] = useState<string | null>(null);
+
+  const nombresModelos = useMemo(() => {
+    const activos = modelos.filter((m) => m.activo).map((m) => m.nombre);
+    return activos.includes(modelo) ? activos : [modelo, ...activos];
+  }, [modelos, modelo]);
+
+  const enviar = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const pax = Number(pasajeros);
+    if (!nombre.trim() || !recogida.trim() || !destino.trim() || !fecha || !hora) {
+      setError("Completa los campos obligatorios");
+      return;
+    }
+    if (pax < 1 || pax > 4) {
+      setError("Los pasajeros deben estar entre 1 y 4");
+      return;
+    }
+    onGuardar({
+      nombre,
+      fecha,
+      hora,
+      recogida,
+      destino,
+      pasajeros: pax,
+      modelo,
+      notas: notas || undefined,
+      telefono: telefono || undefined,
+    });
+  };
+
+  return (
+    <form onSubmit={enviar} className="mt-6 grid max-w-2xl gap-5 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2">
+      <div className="sm:col-span-2">
+        <p className="font-display text-2xl">Editar reserva {reserva.codigo}</p>
+      </div>
+      <div>
+        <label className={modeloLabel} htmlFor="r-nombre">
+          Nombre
+        </label>
+        <input id="r-nombre" className={modeloField} maxLength={80} required value={nombre} onChange={(e) => setNombre(e.target.value)} />
+      </div>
+      <div>
+        <label className={modeloLabel} htmlFor="r-telefono">
+          Telefono
+        </label>
+        <input id="r-telefono" className={modeloField} maxLength={20} value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+      </div>
+      <div>
+        <label className={modeloLabel} htmlFor="r-recogida">
+          Recogida
+        </label>
+        <input id="r-recogida" className={modeloField} maxLength={120} required value={recogida} onChange={(e) => setRecogida(e.target.value)} />
+      </div>
+      <div>
+        <label className={modeloLabel} htmlFor="r-destino">
+          Destino
+        </label>
+        <input id="r-destino" className={modeloField} maxLength={120} required value={destino} onChange={(e) => setDestino(e.target.value)} />
+      </div>
+      <div>
+        <label className={modeloLabel} htmlFor="r-fecha">
+          Fecha
+        </label>
+        <input id="r-fecha" type="date" className={modeloField} required value={fecha} onChange={(e) => setFecha(e.target.value)} />
+      </div>
+      <div>
+        <label className={modeloLabel} htmlFor="r-hora">
+          Hora
+        </label>
+        <input id="r-hora" type="time" step={1800} className={modeloField} required value={hora} onChange={(e) => setHora(e.target.value)} />
+      </div>
+      <div>
+        <label className={modeloLabel} htmlFor="r-pasajeros">
+          Pasajeros
+        </label>
+        <input id="r-pasajeros" type="number" min={1} max={4} className={modeloField} value={pasajeros} onChange={(e) => setPasajeros(e.target.value)} />
+      </div>
+      <div>
+        <label className={modeloLabel} htmlFor="r-modelo">
+          Modelo
+        </label>
+        <select id="r-modelo" className={modeloField} value={modelo} onChange={(e) => setModelo(e.target.value)}>
+          {nombresModelos.map((n) => (
+            <option key={n} value={n}>{n}</option>
+          ))}
+        </select>
+      </div>
+      <div className="sm:col-span-2">
+        <label className={modeloLabel} htmlFor="r-notas">
+          Notas
+        </label>
+        <textarea id="r-notas" rows={2} maxLength={400} className={modeloField} value={notas} onChange={(e) => setNotas(e.target.value)} />
+      </div>
+      {error && <p className="text-xs text-destructive sm:col-span-2">{error}</p>}
+      <div className="sm:col-span-2 flex gap-3">
+        <button type="submit" disabled={guardando} className="rounded-full bg-ink px-7 py-3 font-semibold text-ink-foreground transition hover:opacity-90 disabled:opacity-60">
+          {guardando ? "Guardando..." : "Guardar cambios"}
+        </button>
+        <button type="button" onClick={onCancel} className="rounded-full border border-border px-7 py-3 font-semibold">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function ConfirmarEliminar({
+  reserva,
+  eliminando,
+  onCancel,
+  onConfirmar,
+}: {
+  reserva: Reserva;
+  eliminando: boolean;
+  onCancel: () => void;
+  onConfirmar: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4">
+      <div className="w-full max-w-sm rounded-3xl border border-border bg-card p-6 shadow-lift">
+        <h3 className="text-xl font-semibold">Eliminar reserva</h3>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Estas por eliminar la reserva <span className="font-semibold text-foreground">{reserva.codigo}</span> de{" "}
+          <span className="font-semibold text-foreground">{reserva.nombre}</span>. Esta accion no se puede deshacer.
+        </p>
+        <div className="mt-6 flex justify-end gap-3">
+          <button type="button" onClick={onCancel} className="rounded-full border border-border px-6 py-2 text-sm font-semibold">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            disabled={eliminando}
+            onClick={onConfirmar}
+            className="rounded-full bg-destructive px-6 py-2 text-sm font-semibold text-destructive-foreground transition hover:opacity-90 disabled:opacity-60"
+          >
+            {eliminando ? "Eliminando..." : "Sí, eliminar"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -137,3 +137,49 @@ export async function actualizarEstado(pin: string, codigo: string, estado: stri
   if (!row) throw new Error("No se encontro la reserva");
   return row as { codigo: string; estado: string; updated_at: string };
 }
+
+/** Edita los datos de una reserva validando el PIN de admin (revalida disponibilidad). */
+export async function editarReserva(
+  pin: string,
+  codigo: string,
+  input: {
+    nombre: string;
+    fecha: string;
+    hora: string;
+    recogida: string;
+    destino: string;
+    pasajeros: number;
+    modelo: string;
+    notas?: string;
+    telefono?: string;
+  },
+): Promise<Reserva> {
+  const { data, error } = await supabase.rpc("editar_reserva", {
+    p_pin: pin,
+    p_codigo: normalizarCodigo(codigo),
+    p_nombre: input.nombre,
+    p_fecha: input.fecha,
+    p_hora: input.hora,
+    p_recogida: input.recogida,
+    p_destino: input.destino,
+    p_pasajeros: input.pasajeros,
+    p_modelo: input.modelo,
+    p_notas: input.notas || undefined,
+    p_telefono: input.telefono || undefined,
+  });
+  if (error) throw new Error(error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) throw new Error("No se encontro la reserva");
+  return row as Reserva;
+}
+
+/** Elimina fisicamente una reserva validando el PIN de admin. */
+export async function eliminarReserva(pin: string, codigo: string): Promise<void> {
+  const { data, error } = await supabase.rpc("eliminar_reserva", {
+    p_pin: pin,
+    p_codigo: normalizarCodigo(codigo),
+  });
+  if (error) throw new Error(error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) throw new Error("No se encontro la reserva");
+}
