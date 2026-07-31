@@ -49,6 +49,13 @@ function Admin() {
   const [pinInput, setPinInput] = useState("");
   const [loginError, setLoginError] = useState<string | null>(null);
   const [intentando, setIntentando] = useState(false);
+  // Candado anti fuerza bruta en el navegador: 5 fallos -> bloqueo 15 min.
+  const [intentosFallidos, setIntentosFallidos] = useState(() =>
+    typeof window !== "undefined" ? Number(sessionStorage.getItem("vt_pin_fallidos") ?? "0") || 0 : 0,
+  );
+  const [bloqueadoHasta, setBloqueadoHasta] = useState(() =>
+    typeof window !== "undefined" ? Number(sessionStorage.getItem("vt_pin_bloqueado") ?? "0") || 0 : 0,
+  );
   const [filtro, setFiltro] = useState<string>("todas");
   const [busqueda, setBusqueda] = useState("");
   const [seccion, setSeccion] = useState<"reservas" | "modelos">("reservas");
@@ -88,14 +95,39 @@ function Admin() {
       setLoginError("Escribe el PIN");
       return;
     }
+
+    // Candado: si sigue bloqueado, no permitir.
+    if (bloqueadoHasta > Date.now()) {
+      setLoginError("Demasiados intentos, espera unos minutos");
+      return;
+    }
+
     setIntentando(true);
     try {
       await listarReservas(limpio);
+      // PIN correcto: limpiar intentos.
+      sessionStorage.removeItem("vt_pin_fallidos");
+      sessionStorage.removeItem("vt_pin_bloqueado");
+      setIntentosFallidos(0);
+      setBloqueadoHasta(0);
       sessionStorage.setItem(PIN_KEY, limpio);
       setPin(limpio);
       setPinInput("");
     } catch {
-      setLoginError("PIN incorrecto");
+      // PIN incorrecto: incrementar contador y bloquear a los 5.
+      const nuevo = intentosFallidos + 1;
+      setIntentosFallidos(nuevo);
+      if (nuevo >= 5) {
+        const hasta = Date.now() + 15 * 60 * 1000;
+        sessionStorage.setItem("vt_pin_bloqueado", String(hasta));
+        setBloqueadoHasta(hasta);
+        sessionStorage.setItem("vt_pin_fallidos", "0");
+        setIntentosFallidos(0);
+        setLoginError("Demasiados intentos, espera 15 minutos");
+      } else {
+        sessionStorage.setItem("vt_pin_fallidos", String(nuevo));
+        setLoginError(`PIN incorrecto (intento ${nuevo} de 5)`);
+      }
     } finally {
       setIntentando(false);
     }
@@ -214,15 +246,20 @@ function Admin() {
               className={fieldClass}
               placeholder="••••••"
               value={pinInput}
+              disabled={bloqueadoHasta > Date.now()}
               onChange={(e) => setPinInput(e.target.value)}
             />
             {loginError && <p className="mt-2 text-xs text-destructive">{loginError}</p>}
             <button
               type="submit"
-              disabled={intentando}
+              disabled={intentando || bloqueadoHasta > Date.now()}
               className="mt-5 w-full rounded-full bg-ink px-7 py-3 font-semibold text-ink-foreground transition hover:opacity-90 disabled:opacity-60"
             >
-              {intentando ? "Comprobando..." : "Entrar"}
+              {bloqueadoHasta > Date.now()
+                ? "Bloqueado (espera unos minutos)"
+                : intentando
+                  ? "Comprobando..."
+                  : "Entrar"}
             </button>
           </form>
         </div>
