@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { getSlotsForDate, isSlotAvailable, maxBookableISO, todayISO } from "@/lib/availability";
 import { crearReserva, horariosOcupados } from "@/lib/reservas";
 import { FLEET } from "@/lib/fleet";
+import { listarModelos, type Modelo } from "@/lib/modelos";
+import { descargarPdfReserva } from "@/lib/pdf";
 
 const WHATSAPP_NUMBER = "5358117692";
 
@@ -84,11 +86,43 @@ export function BookingForm() {
     enabled: !!values.fecha,
   });
 
+  // Modelos de autos gestionados desde el admin (BD). Si aun no cargan
+  // (ej. migracion no aplicada), se usa FLEET estatico como respaldo.
+  const { data: modelos = [], isLoading: cargandoModelos } = useQuery({
+    queryKey: ["modelos"],
+    queryFn: () => listarModelos(),
+  });
+
+  const modelosActivos = useMemo(
+    () => (modelos.length > 0 ? modelos.filter((m) => m.activo) : []),
+    [modelos],
+  );
+
+  // Mapa nombre -> capacidades/precio, desde la BD (con respaldo FLEET).
+  const infoModelo = useMemo(() => {
+    const mapa: Record<string, { pax: number; maletas: number; precio: number | null }> = {};
+    for (const m of modelos) {
+      mapa[m.nombre] = { pax: m.pasajeros, maletas: m.maletas, precio: m.precio };
+    }
+    for (const [nombre, info] of Object.entries(FLEET)) {
+      if (!mapa[nombre]) mapa[nombre] = { pax: info.pax, maletas: info.maletas, precio: info.precio };
+    }
+    return mapa;
+  }, [modelos]);
+
+  const nombresModelos = useMemo(
+    () =>
+      modelosActivos.length > 0
+        ? ["Cualquiera", ...modelosActivos.map((m) => m.nombre)]
+        : ["Cualquiera", ...Object.keys(FLEET).filter((n) => n !== "Cualquiera")],
+    [modelosActivos],
+  );
+
   const slots = useMemo(() => getSlotsForDate(values.fecha, horasOcupadas), [values.fecha, horasOcupadas]);
   const availableSlots = useMemo(() => slots.filter((s) => s.available), [slots]);
 
   // Aviso no bloqueante: maletas superan la capacidad del modelo elegido.
-  const modeloInfo = FLEET[values.modelo];
+  const modeloInfo = infoModelo[values.modelo];
   const avisoMaletas =
     values.modelo !== "Cualquiera" && Number(values.maletas) > (modeloInfo?.maletas ?? 0);
 
@@ -138,12 +172,7 @@ export function BookingForm() {
             .int({ message: "Numero de maletas invalido" })
             .min(0, { message: "Minimo 0 maletas" })
             .max(20, { message: "Maximo 20 maletas" }),
-          modelo: z.enum([
-            "Cualquiera",
-            "Mercedes-Benz C200",
-            "Mercedes-Benz B180",
-            "Mercedes-Benz GLA180",
-          ]),
+          modelo: z.enum(nombresModelos as [string, ...string[]]),
           telefono: z
             .string()
             .trim()
@@ -160,7 +189,7 @@ export function BookingForm() {
         // Los pasajeros no pueden superar la capacidad del modelo elegido (bloquea).
         .superRefine((data, ctx) => {
           if (data.modelo === "Cualquiera") return;
-          const paxMax = FLEET[data.modelo]?.pax ?? 4;
+          const paxMax = infoModelo[data.modelo]?.pax ?? 4;
           if (data.pasajeros > paxMax) {
             ctx.addIssue({
               code: "custom",
@@ -169,7 +198,7 @@ export function BookingForm() {
             });
           }
         }),
-    [horasOcupadas],
+    [horasOcupadas, infoModelo, nombresModelos],
   );
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -274,6 +303,29 @@ export function BookingForm() {
           >
             Ver estado de la reserva
           </Link>
+          <button
+            type="button"
+            onClick={() =>
+              descargarPdfReserva({
+                codigo,
+                nombre: d.nombre,
+                fecha: d.fecha,
+                hora: d.hora,
+                recogida: d.recogida,
+                destino: d.destino,
+                pasajeros: Number(d.pasajeros),
+                modelo: d.modelo,
+                notas: d.notas || null,
+                telefono: d.telefono || null,
+                estado: "pendiente",
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+              })
+            }
+            className="rounded-full border border-border bg-muted px-7 py-3 font-semibold"
+          >
+            Descargar PDF
+          </button>
           <a
             href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildResumen(d, codigo))}`}
             target="_blank"
@@ -478,13 +530,15 @@ export function BookingForm() {
         <select
           id="modelo"
           className={fieldClass}
+          disabled={cargandoModelos}
           value={values.modelo}
           onChange={(e) => update("modelo", e.target.value)}
         >
-          <option>Cualquiera</option>
-          <option>Mercedes-Benz C200</option>
-          <option>Mercedes-Benz B180</option>
-          <option>Mercedes-Benz GLA180</option>
+          {nombresModelos.map((nombre) => (
+            <option key={nombre} value={nombre}>
+              {nombre}
+            </option>
+          ))}
         </select>
         {modeloInfo && values.modelo !== "Cualquiera" && (
           <p className="mt-1 text-xs text-muted-foreground">

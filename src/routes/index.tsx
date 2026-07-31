@@ -1,10 +1,19 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import heroTaxi from "@/assets/hero-taxi.jpg";
 import c200 from "@/assets/c200.jpg";
 import b180 from "@/assets/b180.jpg";
 import gla180 from "@/assets/gla180.jpg";
 import { BookingForm } from "@/components/BookingForm";
-import { precioDesde } from "@/lib/fleet";
+import { listarModelos, type Modelo } from "@/lib/modelos";
+
+// Imagen por nombre de modelo (los que vienen con la app). Un modelo sin imagen
+// asociada muestra un placeholder generico.
+const IMAGENES: Record<string, string> = {
+  "Mercedes-Benz C200": c200,
+  "Mercedes-Benz B180": b180,
+  "Mercedes-Benz GLA180": gla180,
+};
 
 const TITLE = "Taxi Varadero Cuba | Mercedes-Benz amarillos con techo blanco";
 const DESCRIPTION =
@@ -23,30 +32,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-const fleet = [
-  {
-    img: c200,
-    name: "Mercedes-Benz C200",
-    year: "2015 - 2018",
-    pax: "4 pasajeros / 3 maletas",
-    text: "Sedan ejecutivo para traslados desde el aeropuerto Juan Gualberto Gomez, negocios y parejas.",
-  },
-  {
-    img: b180,
-    name: "Mercedes-Benz B180",
-    year: "2016 - 2018",
-    pax: "4 pasajeros / 4 maletas",
-    text: "Amplio y comodo, ideal para familias con equipaje o compras en la ciudad.",
-  },
-  {
-    img: gla180,
-    name: "Mercedes-Benz GLA180",
-    year: "2017 - 2018",
-    pax: "4 pasajeros / 4 maletas",
-    text: "SUV con altura extra para excursiones a Matanzas, Cardenas y el Valle de Yumuri.",
-  },
-];
 
 const routes = [
   { from: "Aeropuerto VRA", to: "Hotel en Varadero", time: "25 min", price: "25 USD" },
@@ -84,6 +69,12 @@ const stats: Array<[string, string]> = [
 ];
 
 function Index() {
+  const { data: modelos = [] } = useQuery({
+    queryKey: ["modelos"],
+    queryFn: () => listarModelos(),
+  });
+  const flota = modelos.filter((m) => m.activo);
+
   return (
     <main className="bg-background text-foreground">
       <header className="absolute inset-x-0 top-0 z-20">
@@ -158,34 +149,50 @@ function Index() {
           Todos los autos llevan la librea del taxi cubano: carroceria amarilla y techo blanco.
           Revision mecanica mensual y limpieza entre cada servicio.
         </p>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {fleet.map((car) => (
-            <article
-              key={car.name}
-              className="overflow-hidden rounded-2xl border border-border bg-card shadow-lift"
-            >
-              <img
-                src={car.img}
-                alt={`${car.name} taxi amarillo con techo blanco en Varadero`}
-                loading="lazy"
-                width={1200}
-                height={912}
-                className="h-52 w-full object-cover"
-              />
-              <div className="p-6">
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
-                  {car.year}
-                </p>
-                <h3 className="mt-2 text-2xl">{car.name}</h3>
-                <p className="mt-1 text-sm font-semibold text-muted-foreground">{car.pax}</p>
-                <p className="mt-3 text-sm text-muted-foreground">{car.text}</p>
-                <p className="mt-5 font-display text-2xl text-secondary">
-                  {precioDesde(car.name) ?? "Consultar precio"}
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
+        {flota.length === 0 ? (
+          <p className="mt-10 rounded-2xl border border-border bg-muted p-5 text-sm">
+            Pronto actualizamos nuestra flota.
+          </p>
+        ) : (
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {flota.map((car) => (
+              <article
+                key={car.id}
+                className="overflow-hidden rounded-2xl border border-border bg-card shadow-lift"
+              >
+                {IMAGENES[car.nombre] ? (
+                  <img
+                    src={IMAGENES[car.nombre]}
+                    alt={`${car.nombre} taxi amarillo con techo blanco en Varadero`}
+                    loading="lazy"
+                    width={1200}
+                    height={912}
+                    className="h-52 w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-52 w-full items-center justify-center bg-muted">
+                    <span className="font-display text-3xl text-muted-foreground">{car.nombre}</span>
+                  </div>
+                )}
+                <div className="p-6">
+                  <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
+                    {car.anios || "Flota Mercedes"}
+                  </p>
+                  <h3 className="mt-2 text-2xl">{car.nombre}</h3>
+                  <p className="mt-1 text-sm font-semibold text-muted-foreground">
+                    {car.pasajeros} pasajeros / {car.maletas} maletas
+                  </p>
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    {car.descripcion || "Traslados y excursiones por la peninsula."}
+                  </p>
+                  <p className="mt-5 font-display text-2xl text-secondary">
+                    {car.precio != null ? `desde ${car.precio} USD` : "Consultar precio"}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
       <section className="bg-ink text-ink-foreground">
         <div className="mx-auto max-w-6xl px-5 py-20">

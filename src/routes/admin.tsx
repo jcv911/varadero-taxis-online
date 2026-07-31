@@ -17,6 +17,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  eliminarModelo,
+  guardarModelo,
+  listarModelos,
+  type Modelo,
+} from "@/lib/modelos";
 
 const TITLE = "Admin | Taxi Varadero Mercedes-Benz";
 const PIN_KEY = "vt_admin_pin";
@@ -40,12 +46,21 @@ function Admin() {
   const [intentando, setIntentando] = useState(false);
   const [filtro, setFiltro] = useState<string>("todas");
   const [busqueda, setBusqueda] = useState("");
+  const [seccion, setSeccion] = useState<"reservas" | "modelos">("reservas");
+  const [editando, setEditando] = useState<Modelo | null>(null);
+  const [creando, setCreando] = useState(false);
 
   const queryClient = useQueryClient();
 
   const { data: reservas = [], isLoading, isError } = useQuery({
     queryKey: ["admin-reservas", pin],
     queryFn: () => listarReservas(pin),
+    enabled: !!pin,
+  });
+
+  const { data: modelos = [], isLoading: cargandoModelos } = useQuery({
+    queryKey: ["modelos"],
+    queryFn: () => listarModelos(),
     enabled: !!pin,
   });
 
@@ -94,6 +109,27 @@ function Admin() {
       toast.success("Estado actualizado");
     },
     onError: (err) => toast.error("No se pudo actualizar: " + err.message),
+  });
+
+  const guardarMutation = useMutation({
+    mutationFn: (input: Omit<Parameters<typeof guardarModelo>[0], "pin">) =>
+      guardarModelo({ ...input, pin }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["modelos"] });
+      toast.success("Modelo guardado");
+      setCreando(false);
+      setEditando(null);
+    },
+    onError: (err) => toast.error("No se pudo guardar: " + err.message),
+  });
+
+  const eliminarMutation = useMutation({
+    mutationFn: (id: string) => eliminarModelo(id, pin),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["modelos"] });
+      toast.success("Modelo desactivado");
+    },
+    onError: (err) => toast.error("No se pudo desactivar: " + err.message),
   });
 
   // Filtro por estado + buscador por codigo o nombre.
@@ -188,8 +224,38 @@ function Admin() {
       </header>
 
       <section className="mx-auto max-w-6xl px-5 py-12">
-        <h1 className="text-4xl sm:text-5xl">Reservas</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-4xl sm:text-5xl">Panel de control</h1>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setSeccion("reservas")}
+              aria-pressed={seccion === "reservas"}
+              className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                seccion === "reservas"
+                  ? "border-transparent bg-ink text-ink-foreground"
+                  : "border-border bg-muted text-foreground hover:border-ring"
+              }`}
+            >
+              Reservas
+            </button>
+            <button
+              type="button"
+              onClick={() => setSeccion("modelos")}
+              aria-pressed={seccion === "modelos"}
+              className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                seccion === "modelos"
+                  ? "border-transparent bg-ink text-ink-foreground"
+                  : "border-border bg-muted text-foreground hover:border-ring"
+              }`}
+            >
+              Modelos
+            </button>
+          </div>
+        </div>
 
+        {seccion === "reservas" && (
+          <>
         {/* Contadores */}
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <Contador label="Reservas hoy" valor={reservasDia} />
@@ -263,8 +329,298 @@ function Admin() {
             </Table>
           </div>
         )}
+        </>
+        )}
+
+        {seccion === "modelos" && (
+          <ModelosAdmin
+            modelos={modelos}
+            cargando={cargandoModelos}
+            editando={editando}
+            setEditando={setEditando}
+            creando={creando}
+            setCreando={setCreando}
+            guardar={(input) => guardarMutation.mutate(input)}
+            guardando={guardarMutation.isPending}
+            eliminar={(id) => eliminarMutation.mutate(id)}
+            eliminando={eliminarMutation.isPending}
+          />
+        )}
       </section>
     </main>
+  );
+}
+
+function ModelosAdmin({
+  modelos,
+  cargando,
+  editando,
+  setEditando,
+  creando,
+  setCreando,
+  guardar,
+  guardando,
+  eliminar,
+  eliminando,
+}: {
+  modelos: Modelo[];
+  cargando: boolean;
+  editando: Modelo | null;
+  setEditando: (m: Modelo | null) => void;
+  creando: boolean;
+  setCreando: (b: boolean) => void;
+  guardar: (input: Omit<Parameters<typeof guardarModelo>[0], "pin">) => void;
+  guardando: boolean;
+  eliminar: (id: string) => void;
+  eliminando: boolean;
+}) {
+  if (cargando) return <p className="mt-8 text-sm text-muted-foreground">Cargando modelos...</p>;
+
+  if (creando || editando) {
+    return (
+      <FormularioModelo
+        modelo={editando}
+        guardando={guardando}
+        onCancel={() => {
+          setCreando(false);
+          setEditando(null);
+        }}
+        onGuardar={guardar}
+      />
+    );
+  }
+
+  return (
+    <div className="mt-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          {modelos.length} modelos · gestiona la flota sin tocar codigo
+        </p>
+        <button
+          type="button"
+          onClick={() => setCreando(true)}
+          className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-ink-foreground transition hover:opacity-90"
+        >
+          + Nuevo modelo
+        </button>
+      </div>
+
+      {modelos.length === 0 ? (
+        <p className="mt-8 rounded-2xl border border-border bg-muted p-5 text-sm">
+          Aun no hay modelos. Crea el primero con el boton de arriba.
+        </p>
+      ) : (
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {modelos.map((m) => (
+            <div
+              key={m.id}
+              className={`rounded-2xl border border-border bg-card p-5 shadow-lift ${
+                !m.activo ? "opacity-60" : ""
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-lg font-semibold">{m.nombre}</h3>
+                  <p className="text-xs text-muted-foreground">{m.anios || "Flota"}</p>
+                </div>
+                {m.activo ? (
+                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-700">
+                    Activo
+                  </span>
+                ) : (
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground">
+                    Inactivo
+                  </span>
+                )}
+              </div>
+              <p className="mt-3 text-sm text-muted-foreground">
+                {m.pasajeros} pasajeros · {m.maletas} maletas
+                {m.precio != null ? ` · desde ${m.precio} USD` : ""}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {m.descripcion || "Sin descripcion"}
+              </p>
+              <div className="mt-4 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditando(m)}
+                  className="rounded-full border border-border px-4 py-1.5 text-xs font-semibold transition hover:border-ring"
+                >
+                  Editar
+                </button>
+                {m.activo && (
+                  <button
+                    type="button"
+                    disabled={eliminando}
+                    onClick={() => eliminar(m.id)}
+                    className="rounded-full border border-destructive/40 px-4 py-1.5 text-xs font-semibold text-destructive transition hover:bg-destructive/10 disabled:opacity-60"
+                  >
+                    Desactivar
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const modeloField =
+  "w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/40";
+const modeloLabel = "mb-1.5 block text-xs font-semibold uppercase tracking-widest text-secondary";
+
+function FormularioModelo({
+  modelo,
+  guardando,
+  onCancel,
+  onGuardar,
+}: {
+  modelo: Modelo | null;
+  guardando: boolean;
+  onCancel: () => void;
+  onGuardar: (input: Omit<Parameters<typeof guardarModelo>[0], "pin">) => void;
+}) {
+  const [nombre, setNombre] = useState(modelo?.nombre ?? "");
+  const [pasajeros, setPasajeros] = useState(String(modelo?.pasajeros ?? 4));
+  const [maletas, setMaletas] = useState(String(modelo?.maletas ?? 4));
+  const [precio, setPrecio] = useState(modelo?.precio != null ? String(modelo.precio) : "");
+  const [anios, setAnios] = useState(modelo?.anios ?? "");
+  const [descripcion, setDescripcion] = useState(modelo?.descripcion ?? "");
+  const [activo, setActivo] = useState(modelo?.activo ?? true);
+  const [error, setError] = useState<string | null>(null);
+
+  const enviar = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const precioNum = precio.trim() === "" ? null : Number(precio);
+    if (Number.isNaN(precioNum ?? 0)) {
+      setError("Precio invalido");
+      return;
+    }
+    onGuardar({
+      id: modelo?.id ?? null,
+      nombre,
+      pasajeros: Number(pasajeros) || 4,
+      maletas: Number(maletas) || 4,
+      precio: precioNum,
+      anios,
+      descripcion,
+      activo,
+    });
+  };
+
+  return (
+    <form onSubmit={enviar} className="mt-6 grid max-w-2xl gap-5 sm:grid-cols-2">
+      <div className="sm:col-span-2">
+        <label className={modeloLabel} htmlFor="m-nombre">
+          Nombre del modelo
+        </label>
+        <input
+          id="m-nombre"
+          className={modeloField}
+          maxLength={80}
+          required
+          placeholder="Mercedes-Benz C200"
+          value={nombre}
+          onChange={(e) => setNombre(e.target.value)}
+        />
+      </div>
+      <div>
+        <label className={modeloLabel} htmlFor="m-pasajeros">
+          Pasajeros
+        </label>
+        <input
+          id="m-pasajeros"
+          type="number"
+          min={1}
+          max={12}
+          className={modeloField}
+          value={pasajeros}
+          onChange={(e) => setPasajeros(e.target.value)}
+        />
+      </div>
+      <div>
+        <label className={modeloLabel} htmlFor="m-maletas">
+          Maletas
+        </label>
+        <input
+          id="m-maletas"
+          type="number"
+          min={0}
+          max={20}
+          className={modeloField}
+          value={maletas}
+          onChange={(e) => setMaletas(e.target.value)}
+        />
+      </div>
+      <div>
+        <label className={modeloLabel} htmlFor="m-precio">
+          Precio (USD, "desde")
+        </label>
+        <input
+          id="m-precio"
+          type="number"
+          min={0}
+          className={modeloField}
+          placeholder="25"
+          value={precio}
+          onChange={(e) => setPrecio(e.target.value)}
+        />
+      </div>
+      <div>
+        <label className={modeloLabel} htmlFor="m-anios">
+          Anios (ej. 2015 - 2018)
+        </label>
+        <input
+          id="m-anios"
+          className={modeloField}
+          maxLength={40}
+          value={anios}
+          onChange={(e) => setAnios(e.target.value)}
+        />
+      </div>
+      <div className="sm:col-span-2">
+        <label className={modeloLabel} htmlFor="m-descripcion">
+          Descripcion
+        </label>
+        <textarea
+          id="m-descripcion"
+          rows={3}
+          maxLength={300}
+          className={modeloField}
+          value={descripcion}
+          onChange={(e) => setDescripcion(e.target.value)}
+        />
+      </div>
+      <div className="sm:col-span-2 flex items-center gap-3">
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          <input
+            type="checkbox"
+            checked={activo}
+            onChange={(e) => setActivo(e.target.checked)}
+          />
+          Activo (visible en reservas y web)
+        </label>
+      </div>
+      {error && <p className="text-xs text-destructive sm:col-span-2">{error}</p>}
+      <div className="sm:col-span-2 flex gap-3">
+        <button
+          type="submit"
+          disabled={guardando}
+          className="rounded-full bg-ink px-7 py-3 font-semibold text-ink-foreground transition hover:opacity-90 disabled:opacity-60"
+        >
+          {guardando ? "Guardando..." : modelo ? "Guardar cambios" : "Crear modelo"}
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="rounded-full border border-border px-7 py-3 font-semibold"
+        >
+          Cancelar
+        </button>
+      </div>
+    </form>
   );
 }
 

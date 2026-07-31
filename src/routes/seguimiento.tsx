@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { consultarReserva, estadoInfo, normalizarCodigo, PASOS, type Reserva } from "@/lib/reservas";
+import { descargarPdfReserva } from "@/lib/pdf";
 
 const TITLE = "Seguimiento de reserva | Taxi Varadero Mercedes-Benz";
 const DESCRIPTION =
@@ -168,16 +169,25 @@ function Seguimiento() {
               {reserva.notas && <Dato label="Notas" value={reserva.notas} />}
             </dl>
 
-            <a
-              href={`https://wa.me/5358117692?text=${encodeURIComponent(
-                `Hola, consulto por mi reserva ${reserva.codigo}`,
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-8 inline-block rounded-full bg-ink px-7 py-3 font-semibold text-ink-foreground"
-            >
-              Escribir por WhatsApp
-            </a>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => descargarPdfReserva(reserva)}
+                className="rounded-full border border-border bg-muted px-7 py-3 font-semibold text-foreground transition hover:border-ring"
+              >
+                Descargar PDF de la reserva
+              </button>
+              <a
+                href={`https://wa.me/5358117692?text=${encodeURIComponent(
+                  `Hola, consulto por mi reserva ${reserva.codigo}`,
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block rounded-full bg-ink px-7 py-3 font-semibold text-ink-foreground"
+              >
+                Escribir por WhatsApp
+              </a>
+            </div>
           </article>
         )}
       </section>

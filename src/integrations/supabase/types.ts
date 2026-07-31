@@ -65,6 +65,45 @@ export type Database = {
         }
         Relationships: []
       }
+      modelos_autos: {
+        Row: {
+          activo: boolean
+          anios: string
+          created_at: string
+          descripcion: string
+          id: string
+          maletas: number
+          nombre: string
+          pasajeros: number
+          precio: number | null
+          updated_at: string
+        }
+        Insert: {
+          activo?: boolean
+          anios?: string
+          created_at?: string
+          descripcion?: string
+          id?: string
+          maletas: number
+          nombre: string
+          pasajeros: number
+          precio?: number | null
+          updated_at?: string
+        }
+        Update: {
+          activo?: boolean
+          anios?: string
+          created_at?: string
+          descripcion?: string
+          id?: string
+          maletas?: number
+          nombre?: string
+          pasajeros?: number
+          precio?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -137,6 +176,39 @@ export type Database = {
           telefono: string | null
           updated_at: string
         }[]
+      }
+      listar_modelos: {
+        Args: never
+        Returns: {
+          activo: boolean
+          anios: string
+          created_at: string
+          descripcion: string
+          id: string
+          maletas: number
+          nombre: string
+          pasajeros: number
+          precio: number | null
+          updated_at: string
+        }[]
+      }
+      guardar_modelo: {
+        Args: {
+          p_activo: boolean
+          p_anios: string
+          p_descripcion: string
+          p_id: string | null
+          p_maletas: number
+          p_nombre: string
+          p_pasajeros: number
+          p_pin: string
+          p_precio: number | null
+        }
+        Returns: { id: string }[]
+      }
+      eliminar_modelo: {
+        Args: { p_id: string; p_pin: string }
+        Returns: undefined
       }
     }
     Enums: {
