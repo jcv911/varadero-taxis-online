@@ -72,10 +72,12 @@ export type Database = {
           created_at: string
           descripcion: string
           id: string
+          imagen_url: string | null
           maletas: number
           nombre: string
           pasajeros: number
           precio: number | null
+          unidades_dia: number
           updated_at: string
         }
         Insert: {
@@ -84,10 +86,12 @@ export type Database = {
           created_at?: string
           descripcion?: string
           id?: string
+          imagen_url?: string | null
           maletas: number
           nombre: string
           pasajeros: number
           precio?: number | null
+          unidades_dia?: number
           updated_at?: string
         }
         Update: {
@@ -96,10 +100,12 @@ export type Database = {
           created_at?: string
           descripcion?: string
           id?: string
+          imagen_url?: string | null
           maletas?: number
           nombre?: string
           pasajeros?: number
           precio?: number | null
+          unidades_dia?: number
           updated_at?: string
         }
         Relationships: []
@@ -185,10 +191,12 @@ export type Database = {
           created_at: string
           descripcion: string
           id: string
+          imagen_url: string | null
           maletas: number
           nombre: string
           pasajeros: number
           precio: number | null
+          unidades_dia: number
           updated_at: string
         }[]
       }
@@ -198,13 +206,23 @@ export type Database = {
           p_anios: string
           p_descripcion: string
           p_id: string | null
+          p_imagen_url?: string
           p_maletas: number
           p_nombre: string
           p_pasajeros: number
           p_pin: string
           p_precio: number | null
+          p_unidades_dia?: number
         }
         Returns: { id: string }[]
+      }
+      disponibilidad_modelo: {
+        Args: { p_fecha: string }
+        Returns: {
+          modelo: string
+          unidades_dia: number
+          reservadas: number
+        }[]
       }
       eliminar_modelo: {
         Args: { p_id: string; p_pin: string }

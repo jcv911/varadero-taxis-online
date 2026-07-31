@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { getSlotsForDate, isSlotAvailable, maxBookableISO, todayISO } from "@/lib/availability";
 import { crearReserva, horariosOcupados } from "@/lib/reservas";
 import { FLEET } from "@/lib/fleet";
-import { listarModelos, type Modelo } from "@/lib/modelos";
+import { disponibilidadModelo, listarModelos, type Modelo } from "@/lib/modelos";
 import { descargarPdfReserva } from "@/lib/pdf";
 
 const WHATSAPP_NUMBER = "5358117692";
@@ -93,10 +93,24 @@ export function BookingForm() {
     queryFn: () => listarModelos(),
   });
 
+  // Disponibilidad por modelo para la fecha elegida (cupos por dia).
+  const { data: disponibilidad = [] } = useQuery({
+    queryKey: ["disponibilidad-modelo", values.fecha],
+    queryFn: () => disponibilidadModelo(values.fecha),
+    enabled: !!values.fecha,
+  });
+
   const modelosActivos = useMemo(
     () => (modelos.length > 0 ? modelos.filter((m) => m.activo) : []),
     [modelos],
   );
+
+  // El modelo elegido alcanzo su cupo diario.
+  const sinDisponibilidadDia = useMemo(() => {
+    if (!values.fecha || values.modelo === "Cualquiera") return false;
+    const disp = disponibilidad.find((d) => d.modelo === values.modelo);
+    return disp ? disp.reservadas >= disp.unidades_dia : false;
+  }, [disponibilidad, values.fecha, values.modelo]);
 
   // Mapa nombre -> capacidades/precio, desde la BD (con respaldo FLEET).
   const infoModelo = useMemo(() => {
@@ -186,6 +200,11 @@ export function BookingForm() {
           path: ["hora"],
           message: "Ese horario ya no esta disponible, elige otro",
         })
+        // Sin disponibilidad del modelo para esa fecha (cupo diario).
+        .refine(() => !sinDisponibilidadDia, {
+          path: ["modelo"],
+          message: "Este modelo no tiene disponibilidad ese dia",
+        })
         // Los pasajeros no pueden superar la capacidad del modelo elegido (bloquea).
         .superRefine((data, ctx) => {
           if (data.modelo === "Cualquiera") return;
@@ -198,7 +217,7 @@ export function BookingForm() {
             });
           }
         }),
-    [horasOcupadas, infoModelo, nombresModelos],
+    [horasOcupadas, infoModelo, nombresModelos, sinDisponibilidadDia],
   );
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -544,6 +563,21 @@ export function BookingForm() {
           <p className="mt-1 text-xs text-muted-foreground">
             Capacidad: {modeloInfo.pax} pasajeros · {modeloInfo.maletas} maletas
             {modeloInfo.precio != null ? ` · desde ${modeloInfo.precio} USD` : ""}
+          </p>
+        )}
+        {sinDisponibilidadDia && (
+          <p className="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-800">
+            Este modelo no tiene disponibilidad para ese dia. Elige otro modelo o escribenos
+            por{" "}
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold underline"
+            >
+              WhatsApp
+            </a>{" "}
+            para buscar una alternativa.
           </p>
         )}
         {errors.modelo && <p className="mt-1 text-xs text-destructive">{errors.modelo}</p>}

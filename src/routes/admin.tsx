@@ -21,6 +21,7 @@ import {
   eliminarModelo,
   guardarModelo,
   listarModelos,
+  subirImagenModelo,
   type Modelo,
 } from "@/lib/modelos";
 
@@ -433,9 +434,20 @@ function ModelosAdmin({
                   </span>
                 )}
               </div>
+              {m.imagen_url && (
+                <img
+                  src={m.imagen_url}
+                  alt={m.nombre}
+                  loading="lazy"
+                  className="mt-3 h-28 w-full rounded-xl object-cover"
+                />
+              )}
               <p className="mt-3 text-sm text-muted-foreground">
                 {m.pasajeros} pasajeros · {m.maletas} maletas
                 {m.precio != null ? ` · desde ${m.precio} USD` : ""}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {m.unidades_dia} unidad(es) por dia
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {m.descripcion || "Sin descripcion"}
@@ -488,7 +500,10 @@ function FormularioModelo({
   const [precio, setPrecio] = useState(modelo?.precio != null ? String(modelo.precio) : "");
   const [anios, setAnios] = useState(modelo?.anios ?? "");
   const [descripcion, setDescripcion] = useState(modelo?.descripcion ?? "");
+  const [imagenUrl, setImagenUrl] = useState(modelo?.imagen_url ?? "");
+  const [unidadesDia, setUnidadesDia] = useState(String(modelo?.unidades_dia ?? 2));
   const [activo, setActivo] = useState(modelo?.activo ?? true);
+  const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const enviar = (event: React.FormEvent<HTMLFormElement>) => {
@@ -507,7 +522,25 @@ function FormularioModelo({
       anios,
       descripcion,
       activo,
+      imagen_url: imagenUrl,
+      unidades_dia: Number(unidadesDia) || 2,
     });
+  };
+
+  const subirFoto = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setSubiendo(true);
+    setError(null);
+    try {
+      const url = await subirImagenModelo(file);
+      setImagenUrl(url);
+    } catch {
+      setError("No se pudo subir la imagen");
+    } finally {
+      setSubiendo(false);
+      event.target.value = "";
+    }
   };
 
   return (
@@ -592,6 +625,61 @@ function FormularioModelo({
           value={descripcion}
           onChange={(e) => setDescripcion(e.target.value)}
         />
+      </div>
+      <div>
+        <label className={modeloLabel} htmlFor="m-unidades">
+          Unidades por dia
+        </label>
+        <input
+          id="m-unidades"
+          type="number"
+          min={1}
+          max={50}
+          className={modeloField}
+          value={unidadesDia}
+          onChange={(e) => setUnidadesDia(e.target.value)}
+        />
+        <p className="mt-1 text-xs text-muted-foreground">
+          Max. reservas de este modelo por dia
+        </p>
+      </div>
+      <div>
+        <label className={modeloLabel} htmlFor="m-imagen">
+          URL de la imagen
+        </label>
+        <input
+          id="m-imagen"
+          type="url"
+          className={modeloField}
+          placeholder="https://..."
+          value={imagenUrl}
+          onChange={(e) => setImagenUrl(e.target.value)}
+        />
+      </div>
+      <div className="sm:col-span-2">
+        <label className={modeloLabel}>Subir foto local</label>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="cursor-pointer rounded-full border border-border bg-muted px-4 py-2 text-sm font-semibold transition hover:border-ring">
+            {subiendo ? "Subiendo..." : "Elegir archivo"}
+            <input
+              type="file"
+              accept="image/*"
+              disabled={subiendo}
+              onChange={subirFoto}
+              className="hidden"
+            />
+          </label>
+          {imagenUrl && (
+            <img
+              src={imagenUrl}
+              alt="Vista previa"
+              className="h-16 w-24 rounded-lg object-cover"
+            />
+          )}
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Sube la foto desde tu computadora y se guarda automaticamente.
+        </p>
       </div>
       <div className="sm:col-span-2 flex items-center gap-3">
         <label className="flex items-center gap-2 text-sm font-semibold">

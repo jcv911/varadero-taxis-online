@@ -15,9 +15,27 @@ const IMAGENES: Record<string, string> = {
   "Mercedes-Benz GLA180": gla180,
 };
 
-const TITLE = "Taxi Varadero Cuba | Mercedes-Benz amarillos con techo blanco";
+const TITLE = "Taxi Varadero Cuba | Mercedes-Benz privados | Aeropuerto y traslados";
 const DESCRIPTION =
-  "Traslados y tours en Varadero con taxis Mercedes-Benz C200, B180 y GLA180 (2015-2018), amarillos con techo blanco. Aire acondicionado, choferes locales y precios cerrados.";
+  "Taxi Varadero Cuba: traslados desde el aeropuerto Juan Gualberto Gomez y tours privados en Varadero con Mercedes-Benz C200, B180 y GLA180. Taxi privado en Cuba, precio cerrado y chofer local.";
+
+const SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": ["LocalBusiness", "TaxiService"],
+  name: "Taxi Varadero Cuba",
+  description: DESCRIPTION,
+  telephone: "+5358117692",
+  url: "https://varadero-taxis-online.lovable.app",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Varadero",
+    addressRegion: "Matanzas",
+    addressCountry: "CU",
+  },
+  areaServed: "Varadero, Matanzas, Cuba",
+  openingHours: "Mo-Su 00:00-24:00",
+  priceRange: "$$",
+};
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -27,7 +45,14 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
+      { property: "og:locale", content: "es_ES" },
       { name: "twitter:card", content: "summary_large_image" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(SCHEMA),
+      },
     ],
   }),
   component: Index,
@@ -112,7 +137,7 @@ function Index() {
             Varadero / Matanzas / Cuba
           </p>
           <h1 className="max-w-3xl text-5xl leading-[0.95] text-ink-foreground sm:text-7xl md:text-8xl">
-            Mercedes amarillos, techo blanco, playa al frente
+            Taxi privado en Varadero, Cuba: Mercedes-Benz amarillos con techo blanco
           </h1>
           <p className="mt-5 max-w-xl text-base text-ink-foreground/85 sm:text-lg">
             Traslados, excursiones y renta por horas en una flota Mercedes-Benz C200, B180 y
@@ -144,7 +169,7 @@ function Index() {
         </div>
       </section>
       <section id="flota" className="mx-auto max-w-6xl px-5 py-20">
-        <h2 className="text-4xl sm:text-5xl">Nuestra flota</h2>
+        <h2 className="text-4xl sm:text-5xl">Nuestra flota de taxis Mercedes-Benz en Varadero</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
           Todos los autos llevan la librea del taxi cubano: carroceria amarilla y techo blanco.
           Revision mecanica mensual y limpieza entre cada servicio.
@@ -160,10 +185,17 @@ function Index() {
                 key={car.id}
                 className="overflow-hidden rounded-2xl border border-border bg-card shadow-lift"
               >
-                {IMAGENES[car.nombre] ? (
+                {car.imagen_url ? (
+                  <img
+                    src={car.imagen_url}
+                    alt={`${car.nombre} - taxi privado Mercedes-Benz amarillo con techo blanco en Varadero, Cuba`}
+                    loading="lazy"
+                    className="h-52 w-full object-cover"
+                  />
+                ) : IMAGENES[car.nombre] ? (
                   <img
                     src={IMAGENES[car.nombre]}
-                    alt={`${car.nombre} taxi amarillo con techo blanco en Varadero`}
+                    alt={`${car.nombre} - taxi privado Mercedes-Benz amarillo con techo blanco en Varadero, Cuba`}
                     loading="lazy"
                     width={1200}
                     height={912}
@@ -196,7 +228,7 @@ function Index() {
       </section>
       <section className="bg-ink text-ink-foreground">
         <div className="mx-auto max-w-6xl px-5 py-20">
-          <h2 className="text-4xl sm:text-5xl">Por que viajar con nosotros</h2>
+          <h2 className="text-4xl sm:text-5xl">Por que elegir nuestro taxi privado en Varadero</h2>
           <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {perks.map((p, i) => (
               <div key={p.t} className="border-t border-ink-foreground/20 pt-5">
@@ -209,7 +241,7 @@ function Index() {
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-5 py-20">
-        <h2 className="text-4xl sm:text-5xl">Rutas y tarifas</h2>
+        <h2 className="text-4xl sm:text-5xl">Rutas y tarifas de traslados en Varadero</h2>
         <p className="mt-3 text-muted-foreground">
           Precios orientativos por auto (no por persona), ida sencilla.
         </p>
@@ -264,12 +296,17 @@ function Index() {
         <p>
           (c) {new Date().getFullYear()} Taxi Varadero - Autopista Sur, Varadero, Matanzas, Cuba
         </p>
-        <Link
-          to="/admin"
-          className="mt-3 inline-block text-xs uppercase tracking-widest text-muted-foreground/60 transition hover:text-foreground"
-        >
-          Acceso admin
-        </Link>
+        <div className="mt-3 flex justify-center gap-4 text-xs uppercase tracking-widest text-muted-foreground/60">
+          <Link to="/aeropuerto" className="transition hover:text-foreground">
+            Taxi Aeropuerto Varadero
+          </Link>
+          <Link to="/seguimiento" className="transition hover:text-foreground">
+            Seguimiento
+          </Link>
+          <Link to="/admin" className="transition hover:text-foreground">
+            Acceso admin
+          </Link>
+        </div>
       </footer>
     </main>
   );

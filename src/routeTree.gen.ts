@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AeropuertoRouteImport } from './routes/aeropuerto'
 import { Route as SeguimientoRouteImport } from './routes/seguimiento'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AeropuertoRoute = AeropuertoRouteImport.update({
+  id: '/aeropuerto',
+  path: '/aeropuerto',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SeguimientoRoute = SeguimientoRouteImport.update({
   id: '/seguimiento',
   path: '/seguimiento',
@@ -32,30 +38,34 @@ const SeguimientoRoute = SeguimientoRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/aeropuerto': typeof AeropuertoRoute
   '/seguimiento': typeof SeguimientoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/aeropuerto': typeof AeropuertoRoute
   '/seguimiento': typeof SeguimientoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/aeropuerto': typeof AeropuertoRoute
   '/seguimiento': typeof SeguimientoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/seguimiento'
+  fullPaths: '/' | '/admin' | '/aeropuerto' | '/seguimiento'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/seguimiento'
-  id: '__root__' | '/' | '/admin' | '/seguimiento'
+  to: '/' | '/admin' | '/aeropuerto' | '/seguimiento'
+  id: '__root__' | '/' | '/admin' | '/aeropuerto' | '/seguimiento'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AeropuertoRoute: typeof AeropuertoRoute
   SeguimientoRoute: typeof SeguimientoRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/aeropuerto': {
+      id: '/aeropuerto'
+      path: '/aeropuerto'
+      fullPath: '/aeropuerto'
+      preLoaderRoute: typeof AeropuertoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/seguimiento': {
       id: '/seguimiento'
       path: '/seguimiento'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AeropuertoRoute: AeropuertoRoute,
   SeguimientoRoute: SeguimientoRoute,
 }
 export const routeTree = rootRouteImport

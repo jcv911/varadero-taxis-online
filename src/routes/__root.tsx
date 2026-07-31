@@ -78,14 +78,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Taxi Varadero Cuba | Mercedes-Benz privados | Aeropuerto y traslados" },
+      {
+        name: "description",
+        content:
+          "Taxi Varadero Cuba: traslados y tours privados en Varadero con Mercedes-Benz. Taxi desde el aeropuerto Juan Gualberto Gomez, precio cerrado y chofer local.",
+      },
+      { name: "author", content: "Taxi Varadero" },
+      {
+        property: "og:title",
+        content: "Taxi Varadero Cuba | Mercedes-Benz privados | Aeropuerto y traslados",
+      },
+      {
+        property: "og:description",
+        content:
+          "Traslados y tours privados en Varadero con Mercedes-Benz C200, B180 y GLA180. Taxi desde el aeropuerto, precio cerrado.",
+      },
       { property: "og:type", content: "website" },
+      { property: "og:locale", content: "es_ES" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "robots", content: "index, follow" },
     ],
     links: [
       {
