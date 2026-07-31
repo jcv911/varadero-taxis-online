@@ -1,0 +1,251 @@
+// Genera un PDF de resumen del sistema de reservas (para presentar a un empresario).
+// Uso: node scripts/generar-informe.js
+import { jsPDF } from "jspdf";
+import { writeFileSync } from "fs";
+
+const doc = new jsPDF({ unit: "mm", format: "a4" });
+const W = doc.internal.pageSize.getWidth(); // 210
+const H = doc.internal.pageSize.getHeight(); // 297
+const M = 18; // margen
+
+// Colores de marca
+const AMARILLO = [242, 185, 15];
+const AMARILLO_SUAVE = [255, 244, 214];
+const NEGRO = [24, 24, 27];
+const GRIS = [95, 95, 100];
+
+let y = 0;
+
+function saltarPaginaSiFalta(necesario) {
+  if (y + necesario > H - 20) {
+    doc.addPage();
+    y = M;
+  }
+}
+
+function tituloSeccion(texto) {
+  saltarPaginaSiFalta(24);
+  y += 8;
+  doc.setFillColor(...AMARILLO);
+  doc.rect(M, y, 4, 8, "F");
+  doc.setTextColor(...NEGRO);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(14);
+  doc.text(texto, M + 8, y + 6.5);
+  y += 12;
+}
+
+function parrafo(texto, size = 10.5) {
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(size);
+  doc.setTextColor(...GRIS);
+  const lineas = doc.splitTextToSize(texto, W - M * 2);
+  for (const l of lineas) {
+    saltarPaginaSiFalta(6);
+    doc.text(l, M, y);
+    y += 5.5;
+  }
+  y += 2;
+}
+
+function viñeta(texto, negrita = false) {
+  saltarPaginaSiFalta(8);
+  doc.setFillColor(...AMARILLO);
+  doc.circle(M + 1.5, y - 1.2, 1, "F");
+  doc.setFont("helvetica", negrita ? "bold" : "normal");
+  doc.setFontSize(10.5);
+  doc.setTextColor(...(negrita ? NEGRO : GRIS));
+  const lineas = doc.splitTextToSize(texto, W - M * 2 - 7);
+  doc.text(lineas, M + 6, y);
+  y += 5.5 * lineas.length + 1.5;
+}
+
+function bloqueResaltado(texto) {
+  saltarPaginaSiFalta(20);
+  y += 2;
+  doc.setFillColor(...AMARILLO_SUAVE);
+  const lineas = doc.splitTextToSize(texto, W - M * 2 - 12);
+  const alto = 5.5 * lineas.length + 8;
+  doc.roundedRect(M, y, W - M * 2, alto, 3, 3, "F");
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10.5);
+  doc.setTextColor(...NEGRO);
+  doc.text(lineas, M + 6, y + 7);
+  y += alto + 6;
+}
+
+// ============================ PORTADA ============================
+doc.setFillColor(...AMARILLO);
+doc.rect(0, 0, W, H, "F");
+doc.setTextColor(...NEGRO);
+doc.setFont("helvetica", "bold");
+doc.setFontSize(13);
+doc.text("TAXI VARADERO CUBA", W / 2, 60, { align: "center" });
+doc.setFontSize(8);
+doc.setFont("helvetica", "normal");
+doc.text("Mercedes-Benz privados con techo blanco", W / 2, 68, { align: "center" });
+
+doc.setDrawColor(...NEGRO);
+doc.setLineWidth(0.4);
+doc.line(M, 78, W - M, 78);
+
+doc.setFont("helvetica", "bold");
+doc.setFontSize(30);
+doc.text("SISTEMA DE RESERVAS", W / 2, 110, { align: "center" });
+doc.setFontSize(16);
+doc.text("En linea · Automatizado · Todo en uno", W / 2, 124, { align: "center" });
+
+doc.setFontSize(11);
+doc.setFont("helvetica", "normal");
+doc.text("Resumen ejecutivo de funcionalidades y ventajas", W / 2, 150, { align: "center" });
+
+doc.setFillColor(...NEGRO);
+doc.roundedRect(W / 2 - 40, 175, 80, 12, 6, 6, "F");
+doc.setTextColor(...AMARILLO);
+doc.setFont("helvetica", "bold");
+doc.setFontSize(11);
+doc.text("PROYECTO VARADERO", W / 2, 183, { align: "center" });
+
+doc.setTextColor(...NEGRO);
+doc.setFontSize(9);
+doc.setFont("helvetica", "normal");
+doc.text("Documento confidencial - para inversion", W / 2, 270, { align: "center" });
+doc.text("Taxi Varadero · Varadero, Matanzas, Cuba", W / 2, 276, { align: "center" });
+
+// ============================ RESUMEN EJECUTIVO ============================
+doc.addPage();
+y = M;
+tituloSeccion("1. Resumen ejecutivo");
+parrafo(
+  "Varadero Taxi Dreams es una plataforma web integral para gestionar un servicio de taxis privados Mercedes-Benz en Varadero, Cuba. Permite al cliente reservar un traslado en linea en 2 minutos, y al empresario controlar toda la operacion desde un panel privado: flota, disponibilidad, reservas y estado de cada viaje, sin depender de tecnicos para el dia a dia.",
+);
+bloqueResaltado(
+  "Objetivo: convertir cada consulta de un cliente en una reserva confirmada con numero de referencia, seguimiento en tiempo real y comunicacion directa por WhatsApp, reduciendo llamadas y errores manuales.",
+);
+
+// ============================ FUNCIONALIDADES ============================
+tituloSeccion("2. Funcionalidades del sistema");
+
+tituloSeccion("2.1 Pagina web de venta (landing)");
+viñeta("Diseno profesional con la identidad de la marca (amarillo/negro), tipografia propia y fotografia de la flota.", true);
+viñeta("Hero con llamada a la accion clara: 'Pedir un taxi ahora'.");
+viñeta("Seccion de flota dinamica: los autos (C200, B180, GLA180) se muestran con foto, capacidad, anios y precio desde.");
+viñeta("Rutas y tarifas orientativas para que el cliente vea precios antes de reservar.");
+viñeta("Preguntas frecuentes, confianza y datos de contacto (WhatsApp y email).");
+
+tituloSeccion("2.2 Formulario de reserva inteligente");
+viñeta("El cliente elige fecha, hora y modelo en 2 minutos.", true);
+viñeta("Disponibilidad REAL: se marcan los horarios ocupados y se bloquea la sobreventa.");
+viñeta("Cada modelo muestra su capacidad (pasajeros y maletas) y valida al instante si el cliente la supera.");
+viñeta("Aviso amable si un modelo ya no tiene cupo ese dia, ofreciendo alternativas o contacto por WhatsApp.");
+viñeta("Genera un numero de reserva unico (ej. VRD-A7K2PX) al confirmar.");
+
+tituloSeccion("2.3 Confirmacion y seguimiento del cliente");
+viñeta("Pantalla de confirmacion con el codigo en grande, boton para copiarlo y resumen completo.", true);
+viñeta("Descarga de PDF de la reserva listo para presentar al chofer.");
+viñeta("Apertura directa de WhatsApp con el resumen de la reserva.");
+viñeta("Pagina de seguimiento: el cliente escribe su codigo y ve el estado del viaje (pendiente, confirmada, en camino, completada).");
+
+tituloSeccion("2.4 Panel de administracion privado");
+viñeta("Acceso protegido con PIN, ruta oculta y candado anti fuerza bruta.", true);
+viñeta("Tablero con contadores: reservas de hoy, del mes y total.");
+viñeta("Lista completa de reservas con buscador por codigo o nombre y filtros por estado.");
+viñeta("Cambiar el estado de cada reserva con un clic (avanzar / cancelar).");
+viñeta("Editar reservas (ajustes que pida el cliente: hora, ruta, telefono...).");
+viñeta("Eliminar reservas de prueba o duplicadas.");
+viñeta("Detalle expandible con todos los datos de cada reserva.");
+
+tituloSeccion("2.5 Gestion de la flota (sin tocar codigo)");
+viñeta("El empresario crea, edita y desactiva modelos desde el panel.", true);
+viñeta("Cada modelo define: nombre, pasajeros, maletas, precio, anios, descripcion y unidades disponibles por dia.");
+viñeta("Fotos de los autos: se cargan desde el panel (archivo local o URL).");
+viñeta("Los cambios se reflejan al instante en la web y en el formulario.");
+
+tituloSeccion("2.6 Comunicacion y marketing");
+viñeta("WhatsApp integrado en todo el flujo (numero real configurable).", true);
+viñeta("PDF de reserva descargable con los colores de la marca.");
+viñeta("Optimizacion SEO: aparece en Google al buscar 'taxi varadero', 'traslado aeropuerto varadero', etc.");
+viñeta("Pagina especifica para traslados desde el aeropuerto Juan Gualberto Gomez (VRA).");
+viñeta("Esquema schema.org para que Google muestre el negocio con datos enriquecidos.");
+
+// ============================ VENTAJAS ============================
+doc.addPage();
+y = M;
+tituloSeccion("3. Ventajas para el empresario");
+
+bloqueResaltado(
+  "Autoservicio total: el negocio se gestiona desde el panel, sin depender de un programador para el dia a dia.",
+);
+
+viñeta("Reduce llamadas y errores: el cliente reserva solo y recibe confirmacion automatica.", true);
+viñeta("Evita la sobreventa: el sistema controla horarios y unidades por dia de cada auto.");
+viñeta("Mas reservas: web optimizada para Google y diseno que transmite confianza.");
+viñeta("Seguimiento profesional: el cliente ve el estado de su viaje y eso genera seguridad.");
+viñeta("Control operativo: contadores del dia, filtros y gestion de estados en un solo lugar.");
+viñeta("Datos seguros en la nube: la informacion se guarda en Supabase y no se pierde.");
+viñeta("Escalable: se pueden anadir mas autos, modelos y rutas sin tocar codigo.");
+viñeta("Portable: el proyecto se respalda en otro disco y se puede mover de equipo.");
+viñeta("PDF de reserva con la marca: imagen profesional ante el cliente final.");
+
+// ============================ FICHA TECNICA ============================
+tituloSeccion("4. Ficha tecnica");
+const ficha = [
+  ["Tipo", "Web app (React + TanStack Start)"],
+  ["Base de datos", "Supabase / PostgreSQL (nube)"],
+  ["Acceso admin", "Panel privado con PIN (ruta oculta)"],
+  ["Idioma", "Espanol"],
+  ["Movil", "Diseno responsive (funciona en celular y tablet)"],
+  ["Fotos de autos", "Carga desde el panel (local o URL)"],
+  ["Disponibilidad", "Por horario y por unidades de modelo por dia"],
+  ["Backup", "Script automatico a disco externo"],
+  ["Integraciones", "WhatsApp y PDF (sin coste extra)"],
+];
+for (const [k, v] of ficha) {
+  viñeta(`${k}: ${v}`, false);
+}
+
+// ============================ PROXIMOS PASOS ============================
+tituloSeccion("5. Proximos pasos (hoja de ruta)");
+viñeta("Despliegue en produccion (dominio propio o plataforma actual).", true);
+viñeta("Panel para gestionar tarifas y rutas desde el admin.");
+viñeta("Notificaciones automaticas por WhatsApp o email al confirmar el viaje.");
+viñeta("Historial de clientes y estadisticas de reservas por periodo.");
+viñeta("Multi-idioma (ingles) para ampliar el mercado turistico.");
+
+y += 8;
+bloqueResaltado(
+  "Varadero Taxi Dreams convierte una operacion de taxis en un negocio moderno, controlado y preparado para crecer. Todo desde una web, un panel y un movil.",
+);
+
+// ============================ CIERRE ============================
+doc.addPage();
+doc.setFillColor(...AMARILLO);
+doc.rect(0, 0, W, 40, "F");
+doc.setTextColor(...NEGRO);
+doc.setFont("helvetica", "bold");
+doc.setFontSize(18);
+doc.text("Gracias por su atencion", W / 2, 26, { align: "center" });
+
+y = 70;
+doc.setTextColor(...NEGRO);
+doc.setFont("helvetica", "bold");
+doc.setFontSize(12);
+doc.text("Contacto", M, y);
+y += 7;
+doc.setFont("helvetica", "normal");
+doc.setFontSize(10.5);
+doc.setTextColor(...GRIS);
+doc.text("Taxi Varadero - Autopista Sur, Varadero, Matanzas, Cuba", M, y);
+y += 6;
+doc.text("WhatsApp / Telefono: +53 5 811 7692", M, y);
+
+// Guardar (jspdf en Node: output("arraybuffer") -> Buffer)
+try {
+  const salida = "informe-sistema-reservas.pdf";
+  const buf = Buffer.from(doc.output("arraybuffer"));
+  writeFileSync(salida, buf);
+  console.log("PDF generado: " + salida + " (" + buf.length + " bytes)");
+} catch (e) {
+  console.error("ERROR al generar PDF:", e && e.message);
+  process.exit(1);
+}
