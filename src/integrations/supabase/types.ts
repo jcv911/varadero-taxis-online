@@ -28,6 +28,7 @@ export type Database = {
           notas: string | null
           pasajeros: number
           recogida: string
+          telefono: string | null
           updated_at: string
         }
         Insert: {
@@ -43,6 +44,7 @@ export type Database = {
           notas?: string | null
           pasajeros?: number
           recogida: string
+          telefono?: string | null
           updated_at?: string
         }
         Update: {
@@ -58,6 +60,7 @@ export type Database = {
           notas?: string | null
           pasajeros?: number
           recogida?: string
+          telefono?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -102,6 +105,7 @@ export type Database = {
           p_notas?: string
           p_pasajeros: number
           p_recogida: string
+          p_telefono?: string
         }
         Returns: {
           codigo: string
@@ -130,6 +134,7 @@ export type Database = {
           notas: string | null
           pasajeros: number
           recogida: string
+          telefono: string | null
           updated_at: string
         }[]
       }

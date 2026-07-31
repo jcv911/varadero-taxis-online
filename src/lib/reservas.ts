@@ -17,6 +17,7 @@ export type Reserva = {
   pasajeros: number;
   modelo: string;
   notas: string | null;
+  telefono: string | null;
   estado: string;
   created_at: string;
   updated_at: string;
@@ -77,6 +78,7 @@ export async function crearReserva(input: {
   pasajeros: number;
   modelo: string;
   notas?: string;
+  telefono?: string;
 }) {
   const { data, error } = await supabase.rpc("crear_reserva", {
     p_nombre: input.nombre,
@@ -87,6 +89,7 @@ export async function crearReserva(input: {
     p_pasajeros: input.pasajeros,
     p_modelo: input.modelo,
     p_notas: input.notas || undefined,
+    p_telefono: input.telefono || undefined,
   });
 
   if (error) throw new Error(error.message);

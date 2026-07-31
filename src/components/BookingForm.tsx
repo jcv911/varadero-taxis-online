@@ -18,6 +18,7 @@ type BookingValues = {
   pasajeros: string;
   maletas: string;
   modelo: string;
+  telefono: string;
   notas: string;
 };
 type FieldName = keyof BookingValues;
@@ -31,6 +32,7 @@ const initialValues = {
   pasajeros: "2",
   maletas: "1",
   modelo: "Cualquiera",
+  telefono: "",
   notas: "",
 };
 
@@ -50,6 +52,7 @@ function buildResumen(d: BookingValues, codigo: string) {
     `Pasajeros: ${d.pasajeros}`,
     `Maletas: ${d.maletas}`,
     `Modelo preferido: ${d.modelo}`,
+    d.telefono ? `Telefono: ${d.telefono}` : null,
     d.notas ? `Notas: ${d.notas}` : null,
   ]
     .filter(Boolean)
@@ -141,6 +144,13 @@ export function BookingForm() {
             "Mercedes-Benz B180",
             "Mercedes-Benz GLA180",
           ]),
+          telefono: z
+            .string()
+            .trim()
+            .optional()
+            .refine((v) => !v || v.replace(/\D/g, "").length >= 6, {
+              message: "Telefono invalido (minimo 6 digitos)",
+            }),
           notas: z.string().trim().max(400, { message: "Maximo 400 caracteres" }).optional(),
         })
         .refine((data) => isSlotAvailable(data.fecha, data.hora, horasOcupadas), {
@@ -192,6 +202,7 @@ export function BookingForm() {
         pasajeros: d.pasajeros,
         modelo: d.modelo,
         notas: d.notas,
+        telefono: d.telefono,
       });
       nuevoCodigo = reserva.codigo;
       // Guardamos los valores crudos (ya validados) para el resumen de confirmacion.
@@ -251,6 +262,7 @@ export function BookingForm() {
           <Dato label="Modelo" value={d.modelo} />
           <Dato label="Pasajeros" value={String(d.pasajeros)} />
           <Dato label="Maletas" value={String(d.maletas)} />
+          {d.telefono && <Dato label="Telefono" value={d.telefono} />}
           {d.notas && <Dato label="Notas" value={d.notas} />}
         </dl>
 
@@ -441,6 +453,22 @@ export function BookingForm() {
           </p>
         )}
         {errors.maletas && <p className="mt-1 text-xs text-destructive">{errors.maletas}</p>}
+      </div>
+
+      <div>
+        <label className={labelClass} htmlFor="telefono">
+          Telefono (opcional)
+        </label>
+        <input
+          id="telefono"
+          type="tel"
+          maxLength={20}
+          placeholder="+53 5 811 7692"
+          className={fieldClass}
+          value={values.telefono}
+          onChange={(e) => update("telefono", e.target.value)}
+        />
+        {errors.telefono && <p className="mt-1 text-xs text-destructive">{errors.telefono}</p>}
       </div>
 
       <div className="sm:col-span-2">
