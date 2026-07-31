@@ -204,6 +204,40 @@ for (const [k, v] of ficha) {
   viñeta(`${k}: ${v}`, false);
 }
 
+// ============================ MEJORAS FUTURAS ============================
+doc.addPage();
+y = M;
+tituloSeccion("4. Mejoras futuras (plan de crecimiento)");
+
+parrafo(
+  "El sistema actual ya cubre la operacion completa. Este plan de mejoras esta organizado en tres niveles segun el impacto para el negocio y el esfuerzo de implementacion, tomando como referencia los estandares del mercado mundial de sistemas de reservas.",
+);
+
+tituloSeccion("Nivel 1 - Alto impacto (lo que el cliente nota)");
+viñeta("Multi-idioma (ingles primero, luego frances/italiano/aleman): el turista en Cuba es mayoritariamente internacional. Un selector de idioma (ES/EN) duplica el mercado alcanzable y es de los cambios mas rentables.", true);
+viñeta("Precio calculado por ruta, no solo 'desde': hoy el precio es orientativo por modelo. Un sistema real calcula la tarifa segun origen-destino, distancia, modelo y pasajeros. El cliente ve el precio cerrado antes de reservar, lo que aumenta la conversion. Requiere una tabla de rutas y tarifas gestionable desde el panel.");
+viñeta("Recordatorios automaticos: al cliente un mensaje el dia antes del viaje ('Tu taxi te espera manana a las 15:00'), lo que reduce los no-show. Al administrador, una notificacion al instante cuando entra una reserva nueva, sin tener que entrar al panel.");
+viñeta("Confirmacion por email: ademas de WhatsApp, un email con el detalle y el PDF adjunto es el estandar mundial y transmite mas profesionalidad al turista.");
+
+tituloSeccion("Nivel 2 - Diferenciador (pone al servicio por delante)");
+viñeta("Pago de senal o deposito online (PayPal o cripto, comun en Cuba): un pequeno adelanto al reservar reduce las reservas fantasma y convierte la consulta en negocio real. Es la mejora mas sensible de implementar, pero la de mayor retorno.", true);
+viñeta("Reserva de ida y vuelta / traslado de regreso: muchos turistas quieren aeropuerto-hotel-aeropuerto en una sola reserva. Hoy el sistema maneja una sola via.");
+viñeta("Autoservicio del cliente (cancelar o editar su reserva con su codigo, sin llamar): reduce el trabajo administrativo.");
+viñeta("Resenas y testimonios (Google Reviews y testimonios en la web): deciden al cliente indeciso y mejoran el posicionamiento.");
+viñeta("Autocompletar direcciones con mapas (Google Places): escribe el destino con sugerencias, mas comodo y con menos errores.");
+
+tituloSeccion("Nivel 3 - Ampliacion (cuando el negocio crezca)");
+viñeta("Analitica (Google Analytics): saber de donde vienen las reservas (Google, WhatsApp, directo) para invertir donde mas rinde.", true);
+viñeta("Politica de cancelacion clara y FAQ publica.");
+viñeta("Multi-moneda (USD / EUR / MLC) segun el cliente.");
+viñeta("Panel para choferes: cada conductor ve sus viajes del dia.");
+viñeta("GPS en tiempo real en la pagina de seguimiento (muy atractivo, pero requiere hardware o integracion de ubicacion).");
+viñeta("Programa de referidos: el cliente que trae a otro cliente recibe un beneficio.");
+
+bloqueResaltado(
+  "Recomendacion: empezar por el Nivel 1 (multi-idioma, tarifas por ruta y notificaciones), que es donde esta el retorno inmediato, dejando los pagos online para una segunda etapa por ser la integracion mas delicada.",
+);
+
 // ============================ PROXIMOS PASOS ============================
 tituloSeccion("5. Proximos pasos (hoja de ruta)");
 viñeta("Despliegue en produccion (dominio propio o plataforma actual).", true);
