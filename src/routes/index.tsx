@@ -5,7 +5,9 @@ import c200 from "@/assets/c200.jpg";
 import b180 from "@/assets/b180.jpg";
 import gla180 from "@/assets/gla180.jpg";
 import { BookingForm } from "@/components/BookingForm";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { listarModelos, type Modelo } from "@/lib/modelos";
+import { useLang } from "@/lib/i18n";
 
 // Imagen por nombre de modelo (los que vienen con la app). Un modelo sin imagen
 // asociada muestra un placeholder generico.
@@ -15,15 +17,11 @@ const IMAGENES: Record<string, string> = {
   "Mercedes-Benz GLA180": gla180,
 };
 
-const TITLE = "Taxi Varadero Cuba | Mercedes-Benz privados | Aeropuerto y traslados";
-const DESCRIPTION =
-  "Taxi Varadero Cuba: traslados desde el aeropuerto Juan Gualberto Gomez y tours privados en Varadero con Mercedes-Benz C200, B180 y GLA180. Taxi privado en Cuba, precio cerrado y chofer local.";
-
 const SCHEMA = {
   "@context": "https://schema.org",
   "@type": ["LocalBusiness", "TaxiService"],
   name: "Taxi Varadero Cuba",
-  description: DESCRIPTION,
+  description: "Taxi Varadero Cuba - traslados y tours privados en Varadero",
   telephone: "+5358117692",
   url: "https://varadero-taxis-online.lovable.app",
   address: {
@@ -37,24 +35,39 @@ const SCHEMA = {
   priceRange: "$$",
 };
 
+// Lee el idioma guardado para el SEO (en head no se puede usar el hook).
+function langDelStorage(): "es" | "en" {
+  if (typeof window === "undefined") return "es";
+  return window.localStorage.getItem("vt_lang") === "en" ? "en" : "es";
+}
+
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
+  head: () => {
+    const es = langDelStorage() === "es";
+    const TITLE = es
+      ? "Taxi Varadero Cuba | Mercedes-Benz privados | Aeropuerto y traslados"
+      : "Taxi Varadero Cuba | Private Mercedes-Benz | Airport & transfers";
+    const DESCRIPTION = es
+      ? "Taxi Varadero Cuba: traslados desde el aeropuerto Juan Gualberto Gomez y tours privados en Varadero con Mercedes-Benz C200, B180 y GLA180. Taxi privado en Cuba, precio cerrado y chofer local."
+      : "Taxi Varadero Cuba: transfers from Juan Gualberto Gomez airport and private tours in Varadero with Mercedes-Benz C200, B180 and GLA180. Private taxi in Cuba, fixed price and local driver.";
+    return {
+      meta: [
+        { title: TITLE },
+        { name: "description", content: DESCRIPTION },
+        { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:locale", content: "es_ES" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify(SCHEMA),
-      },
-    ],
-  }),
+        { property: "og:locale", content: es ? "es_ES" : "en_US" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify(SCHEMA),
+        },
+      ],
+    };
+  },
   component: Index,
 });
 
@@ -68,32 +81,21 @@ const routes = [
 ];
 
 const perks = [
-  {
-    t: "Aire acondicionado real",
-    d: "Flota Mercedes-Benz 2015-2018 con climatizacion que aguanta el calor del Caribe.",
-  },
-  {
-    t: "Precio cerrado",
-    d: "Tarifa acordada antes de subir. Sin taximetro sorpresa ni desvios.",
-  },
-  {
-    t: "Chofer local",
-    d: "Conductores de Varadero y Cardenas, con espanol, ingles e italiano basico.",
-  },
-  {
-    t: "Puntualidad de vuelo",
-    d: "Seguimos tu vuelo y esperamos hasta 60 minutos sin coste extra.",
-  },
+  { t: "perks.1.t", d: "perks.1.d" },
+  { t: "perks.2.t", d: "perks.2.d" },
+  { t: "perks.3.t", d: "perks.3.d" },
+  { t: "perks.4.t", d: "perks.4.d" },
 ];
 
 const stats: Array<[string, string]> = [
-  ["24/7", "Servicio continuo"],
-  ["3", "Modelos Mercedes"],
-  ["2015-18", "Anos de flota"],
-  ["+9k", "Traslados al ano"],
+  ["24/7", "stats.servicio"],
+  ["3", "stats.modelos"],
+  ["2015-18", "stats.flota"],
+  ["+9k", "stats.traslados"],
 ];
 
 function Index() {
+  const { t } = useLang();
   const { data: modelos = [] } = useQuery({
     queryKey: ["modelos"],
     queryFn: () => listarModelos(),
@@ -108,17 +110,18 @@ function Index() {
             TAXI<span className="text-primary">VARADERO</span>
           </span>
           <div className="flex items-center gap-3">
+          <LanguageSwitcher />
           <Link
             to="/seguimiento"
             className="rounded-full border border-ink-foreground/40 px-5 py-2 text-sm font-semibold text-ink-foreground backdrop-blur-sm"
           >
-            Seguimiento
+            {t("nav.seguimiento")}
           </Link>
           <a
             href="#reservar"
             className="sun-gradient rounded-full px-5 py-2 text-sm font-semibold text-primary-foreground shadow-lift"
           >
-            Reservar
+            {t("nav.reservar")}
           </a>
           </div>
         </nav>
@@ -134,49 +137,46 @@ function Index() {
         <div className="hero-overlay absolute inset-0" />
         <div className="relative mx-auto flex min-h-[92vh] max-w-6xl flex-col justify-end px-5 pb-16 pt-32">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.35em] text-primary sm:text-sm">
-            Varadero / Matanzas / Cuba
+            {t("hero.tagline")}
           </p>
           <h1 className="max-w-3xl text-5xl leading-[0.95] text-ink-foreground sm:text-7xl md:text-8xl">
-            Taxi privado en Varadero, Cuba: Mercedes-Benz amarillos con techo blanco
+            {t("hero.title")}
           </h1>
           <p className="mt-5 max-w-xl text-base text-ink-foreground/85 sm:text-lg">
-            Traslados, excursiones y renta por horas en una flota Mercedes-Benz C200, B180 y
-            GLA180 de 2015 a 2018. Precio cerrado, aire acondicionado y chofer que conoce cada
-            calle de la peninsula.
+            {t("hero.subtitle")}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a
               href="#reservar"
               className="sun-gradient rounded-full px-7 py-3 font-semibold text-primary-foreground shadow-lift"
             >
-              Pedir un taxi ahora
+              {t("hero.cta.pedir")}
             </a>
             <a
               href="#flota"
               className="rounded-full border border-ink-foreground/40 px-7 py-3 font-semibold text-ink-foreground backdrop-blur-sm"
             >
-              Ver la flota
+              {t("hero.cta.flota")}
             </a>
           </div>
           <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-ink-foreground/20 pt-6 sm:grid-cols-4">
             {stats.map(([k, v]) => (
               <div key={v}>
                 <dt className="font-display text-3xl text-primary">{k}</dt>
-                <dd className="text-xs uppercase tracking-widest text-ink-foreground/70">{v}</dd>
+                <dd className="text-xs uppercase tracking-widest text-ink-foreground/70">{t(v)}</dd>
               </div>
             ))}
           </dl>
         </div>
       </section>
       <section id="flota" className="mx-auto max-w-6xl px-5 py-20">
-        <h2 className="text-4xl sm:text-5xl">Nuestra flota de taxis Mercedes-Benz en Varadero</h2>
+        <h2 className="text-4xl sm:text-5xl">{t("flota.title")}</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
-          Todos los autos llevan la librea del taxi cubano: carroceria amarilla y techo blanco.
-          Revision mecanica mensual y limpieza entre cada servicio.
+          {t("flota.subtitle")}
         </p>
         {flota.length === 0 ? (
           <p className="mt-10 rounded-2xl border border-border bg-muted p-5 text-sm">
-            Pronto actualizamos nuestra flota.
+            {t("flota.vacio")}
           </p>
         ) : (
           <div className="mt-10 grid gap-6 md:grid-cols-3">
@@ -208,17 +208,17 @@ function Index() {
                 )}
                 <div className="p-6">
                   <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
-                    {car.anios || "Flota Mercedes"}
+                    {car.anios || t("flota.flotaMercedes")}
                   </p>
                   <h3 className="mt-2 text-2xl">{car.nombre}</h3>
                   <p className="mt-1 text-sm font-semibold text-muted-foreground">
-                    {car.pasajeros} pasajeros / {car.maletas} maletas
+                    {car.pasajeros} {t("flota.pasajeros")} / {car.maletas} {t("flota.maletas")}
                   </p>
                   <p className="mt-3 text-sm text-muted-foreground">
-                    {car.descripcion || "Traslados y excursiones por la peninsula."}
+                    {car.descripcion || t("flota.traslados")}
                   </p>
                   <p className="mt-5 font-display text-2xl text-secondary">
-                    {car.precio != null ? `desde ${car.precio} USD` : "Consultar precio"}
+                    {car.precio != null ? t("flota.desde", { precio: car.precio }) : t("flota.consultar")}
                   </p>
                 </div>
               </article>
@@ -228,22 +228,22 @@ function Index() {
       </section>
       <section className="bg-ink text-ink-foreground">
         <div className="mx-auto max-w-6xl px-5 py-20">
-          <h2 className="text-4xl sm:text-5xl">Por que elegir nuestro taxi privado en Varadero</h2>
+          <h2 className="text-4xl sm:text-5xl">{t("perks.title")}</h2>
           <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {perks.map((p, i) => (
               <div key={p.t} className="border-t border-ink-foreground/20 pt-5">
                 <span className="font-display text-3xl text-primary">0{i + 1}</span>
-                <h3 className="mt-2 text-xl">{p.t}</h3>
-                <p className="mt-2 text-sm text-ink-foreground/70">{p.d}</p>
+                <h3 className="mt-2 text-xl">{t(p.t)}</h3>
+                <p className="mt-2 text-sm text-ink-foreground/70">{t(p.d)}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-5 py-20">
-        <h2 className="text-4xl sm:text-5xl">Rutas y tarifas de traslados en Varadero</h2>
+        <h2 className="text-4xl sm:text-5xl">{t("rutas.title")}</h2>
         <p className="mt-3 text-muted-foreground">
-          Precios orientativos por auto (no por persona), ida sencilla.
+          {t("rutas.subtitle")}
         </p>
         <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
           {routes.map((r, i) => (
@@ -267,11 +267,10 @@ function Index() {
       <section id="reservar" className="mx-auto max-w-6xl px-5 pb-24">
         <div className="sun-gradient rounded-3xl p-8 shadow-lift sm:p-12">
           <h2 className="text-4xl text-primary-foreground sm:text-5xl">
-            Reserva tu Mercedes en 2 minutos
+            {t("reservar.title")}
           </h2>
           <p className="mt-3 max-w-xl text-primary-foreground/80">
-            Completa el formulario y recibes al instante tu numero de reserva (VRD-XXXXXX) para
-            seguir el estado del viaje desde la web. Ademas te abrimos WhatsApp con el resumen.
+            {t("reservar.subtitle")}
           </p>
           <div className="mt-8 rounded-2xl bg-card p-6 shadow-lift sm:p-8">
             <BookingForm />
@@ -294,14 +293,14 @@ function Index() {
       </section>
       <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">
         <p>
-          (c) {new Date().getFullYear()} Taxi Varadero - Autopista Sur, Varadero, Matanzas, Cuba
+          (c) {new Date().getFullYear()} {t("footer.copyright")}
         </p>
         <div className="mt-3 flex justify-center gap-4 text-xs uppercase tracking-widest text-muted-foreground/60">
           <Link to="/aeropuerto" className="transition hover:text-foreground">
-            Taxi Aeropuerto Varadero
+            {t("nav.aeropuerto")}
           </Link>
           <Link to="/seguimiento" className="transition hover:text-foreground">
-            Seguimiento
+            {t("nav.seguimiento")}
           </Link>
         </div>
       </footer>

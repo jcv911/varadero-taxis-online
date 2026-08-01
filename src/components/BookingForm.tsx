@@ -8,6 +8,7 @@ import { crearReserva, horariosOcupados } from "@/lib/reservas";
 import { FLEET } from "@/lib/fleet";
 import { disponibilidadModelo, listarModelos, type Modelo } from "@/lib/modelos";
 import { descargarPdfReserva } from "@/lib/pdf";
+import { useLang } from "@/lib/i18n";
 
 const WHATSAPP_NUMBER = "5358117692";
 
@@ -42,26 +43,30 @@ const fieldClass =
   "w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/40";
 const labelClass = "mb-1.5 block text-xs font-semibold uppercase tracking-widest text-secondary";
 
-function buildResumen(d: BookingValues, codigo: string) {
+function buildResumen(d: BookingValues, codigo: string, es: boolean) {
+  const linea = (es: string, en: string, val?: string) =>
+    val ? (es ? `${es}: ${val}` : `${en}: ${val}`) : null;
   return [
-    "Nueva reserva de taxi en Varadero",
-    `Numero de reserva: ${codigo}`,
-    `Nombre: ${d.nombre}`,
-    `Fecha: ${d.fecha}`,
-    `Hora: ${d.hora}`,
-    `Recogida: ${d.recogida}`,
-    `Destino: ${d.destino}`,
-    `Pasajeros: ${d.pasajeros}`,
-    `Maletas: ${d.maletas}`,
-    `Modelo preferido: ${d.modelo}`,
-    d.telefono ? `Telefono: ${d.telefono}` : null,
-    d.notas ? `Notas: ${d.notas}` : null,
+    es ? "Nueva reserva de taxi en Varadero" : "New taxi booking in Varadero",
+    linea("Numero de reserva", "Booking number", codigo),
+    linea("Nombre", "Name", d.nombre),
+    linea("Fecha", "Date", d.fecha),
+    linea("Hora", "Time", d.hora),
+    linea("Recogida", "Pick-up", d.recogida),
+    linea("Destino", "Destination", d.destino),
+    linea("Pasajeros", "Passengers", d.pasajeros),
+    linea("Maletas", "Suitcases", d.maletas),
+    linea("Modelo preferido", "Preferred model", d.modelo),
+    linea("Telefono", "Phone", d.telefono),
+    linea("Notas", "Notes", d.notas),
   ]
     .filter(Boolean)
     .join("\n");
 }
 
 export function BookingForm() {
+  const { t, lang } = useLang();
+  const es = lang === "es";
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [enviando, setEnviando] = useState(false);
@@ -144,7 +149,7 @@ export function BookingForm() {
   // Ademas de bloquearse al enviar (superRefine en el schema), se muestra al escribir.
   const errorPasajeros =
     values.modelo !== "Cualquiera" && Number(values.pasajeros) > (modeloInfo?.pax ?? 4)
-      ? `Este modelo admite maximo ${modeloInfo?.pax} pasajeros`
+      ? t("form.errorPasajeros", { max: modeloInfo?.pax ?? 4 })
       : null;
 
   // El schema se construye con las horas ocupadas actuales para validar en firme
@@ -156,54 +161,54 @@ export function BookingForm() {
           nombre: z
             .string()
             .trim()
-            .min(2, { message: "Escribe tu nombre (minimo 2 caracteres)" })
-            .max(80, { message: "El nombre debe tener menos de 80 caracteres" }),
+            .min(2, { message: es ? "Escribe tu nombre (minimo 2 caracteres)" : "Enter your name (at least 2 characters)" })
+            .max(80, { message: es ? "El nombre debe tener menos de 80 caracteres" : "Name must be under 80 characters" }),
           fecha: z
             .string()
             .trim()
-            .regex(/^\d{4}-\d{2}-\d{2}$/, { message: "Selecciona una fecha valida" }),
+            .regex(/^\d{4}-\d{2}-\d{2}$/, { message: es ? "Selecciona una fecha valida" : "Select a valid date" }),
           hora: z
             .string()
             .trim()
-            .regex(/^\d{2}:\d{2}$/, { message: "Selecciona una hora valida" }),
+            .regex(/^\d{2}:\d{2}$/, { message: es ? "Selecciona una hora valida" : "Select a valid time" }),
           recogida: z
             .string()
             .trim()
-            .min(3, { message: "Indica el punto de recogida" })
-            .max(120, { message: "Maximo 120 caracteres" }),
+            .min(3, { message: es ? "Indica el punto de recogida" : "Enter the pick-up point" })
+            .max(120, { message: es ? "Maximo 120 caracteres" : "Maximum 120 characters" }),
           destino: z
             .string()
             .trim()
-            .min(3, { message: "Indica el destino" })
-            .max(120, { message: "Maximo 120 caracteres" }),
+            .min(3, { message: es ? "Indica el destino" : "Enter the destination" })
+            .max(120, { message: es ? "Maximo 120 caracteres" : "Maximum 120 characters" }),
           pasajeros: z.coerce
             .number()
-            .int({ message: "Numero de pasajeros invalido" })
-            .min(1, { message: "Minimo 1 pasajero" })
-            .max(4, { message: "Maximo 4 pasajeros por auto" }),
+            .int({ message: es ? "Numero de pasajeros invalido" : "Invalid passenger number" })
+            .min(1, { message: es ? "Minimo 1 pasajero" : "At least 1 passenger" })
+            .max(4, { message: es ? "Maximo 4 pasajeros por auto" : "Maximum 4 passengers per car" }),
           maletas: z.coerce
             .number()
-            .int({ message: "Numero de maletas invalido" })
-            .min(0, { message: "Minimo 0 maletas" })
-            .max(20, { message: "Maximo 20 maletas" }),
+            .int({ message: es ? "Numero de maletas invalido" : "Invalid suitcase number" })
+            .min(0, { message: es ? "Minimo 0 maletas" : "At least 0 suitcases" })
+            .max(20, { message: es ? "Maximo 20 maletas" : "Maximum 20 suitcases" }),
           modelo: z.enum(nombresModelos as [string, ...string[]]),
           telefono: z
             .string()
             .trim()
             .optional()
             .refine((v) => !v || v.replace(/\D/g, "").length >= 6, {
-              message: "Telefono invalido (minimo 6 digitos)",
+              message: es ? "Telefono invalido (minimo 6 digitos)" : "Invalid phone (at least 6 digits)",
             }),
-          notas: z.string().trim().max(400, { message: "Maximo 400 caracteres" }).optional(),
+          notas: z.string().trim().max(400, { message: es ? "Maximo 400 caracteres" : "Maximum 400 characters" }).optional(),
         })
         .refine((data) => isSlotAvailable(data.fecha, data.hora, horasOcupadas), {
           path: ["hora"],
-          message: "Ese horario ya no esta disponible, elige otro",
+          message: es ? "Ese horario ya no esta disponible, elige otro" : "That time is no longer available, pick another",
         })
         // Sin disponibilidad del modelo para esa fecha (cupo diario).
         .refine(() => !sinDisponibilidadDia, {
           path: ["modelo"],
-          message: "Este modelo no tiene disponibilidad ese dia",
+          message: es ? "Este modelo no tiene disponibilidad ese dia" : "This model is not available that day",
         })
         // Los pasajeros no pueden superar la capacidad del modelo elegido (bloquea).
         .superRefine((data, ctx) => {
@@ -213,11 +218,11 @@ export function BookingForm() {
             ctx.addIssue({
               code: "custom",
               path: ["pasajeros"],
-              message: `Este modelo admite maximo ${paxMax} pasajeros`,
+              message: es ? `Este modelo admite maximo ${paxMax} pasajeros` : `This model holds up to ${paxMax} passengers`,
             });
           }
         }),
-    [horasOcupadas, infoModelo, nombresModelos, sinDisponibilidadDia],
+    [horasOcupadas, infoModelo, nombresModelos, sinDisponibilidadDia, es],
   );
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -232,7 +237,7 @@ export function BookingForm() {
         if (!nextErrors[key]) nextErrors[key] = issue.message;
       }
       setErrors(nextErrors);
-      toast.error("Revisa los datos de la reserva");
+      toast.error(t("form.error.revisa"));
       return;
     }
 
@@ -257,26 +262,26 @@ export function BookingForm() {
       setConfirmacion({ codigo: nuevoCodigo, d: values });
     } catch {
       setEnviando(false);
-      toast.error("No pudimos registrar la reserva, intenta de nuevo");
+      toast.error(t("form.error.generico"));
       return;
     }
     setEnviando(false);
 
     window.open(
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildResumen(values, nuevoCodigo))}`,
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildResumen(values, nuevoCodigo, es))}`,
       "_blank",
       "noopener,noreferrer",
     );
-    toast.success(`Reserva ${nuevoCodigo} registrada`);
+    toast.success(t("conf.registrada", { codigo: nuevoCodigo }));
   };
 
   const copiarCodigo = async () => {
     if (!confirmacion) return;
     try {
       await navigator.clipboard.writeText(confirmacion.codigo);
-      toast.success("Codigo copiado");
+      toast.success(t("conf.copiado"));
     } catch {
-      toast.error("No se pudo copiar el codigo");
+      toast.error(es ? "No se pudo copiar el codigo" : "Could not copy the code");
     }
   };
 
@@ -285,33 +290,32 @@ export function BookingForm() {
     return (
       <div className="text-center">
         <p className="text-xs font-semibold uppercase tracking-widest text-secondary">
-          Tu numero de reserva
+          {t("conf.titulo")}
         </p>
         <div className="mt-3 flex items-center justify-center gap-3">
           <span className="font-display text-4xl tracking-widest sm:text-5xl">{codigo}</span>
           <button
             type="button"
             onClick={copiarCodigo}
-            title="Copiar codigo"
+            title={t("conf.copiar")}
             className="rounded-full border border-border bg-muted px-4 py-2 text-xs font-semibold transition hover:border-ring"
           >
-            Copiar
+            {t("conf.copiar")}
           </button>
         </div>
         <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">
-          Guarda este numero: con el puedes consultar el estado de tu traslado en cualquier momento.
+          {t("conf.guardar")}
         </p>
 
         <dl className="mx-auto mt-8 grid max-w-lg gap-x-6 gap-y-3 rounded-2xl border border-border bg-muted p-5 text-left sm:grid-cols-2">
-          <Dato label="Recogida" value={d.recogida} />
-          <Dato label="Destino" value={d.destino} />
-          <Dato label="Fecha" value={d.fecha} />
-          <Dato label="Hora" value={d.hora} />
-          <Dato label="Modelo" value={d.modelo} />
-          <Dato label="Pasajeros" value={String(d.pasajeros)} />
-          <Dato label="Maletas" value={String(d.maletas)} />
-          {d.telefono && <Dato label="Telefono" value={d.telefono} />}
-          {d.notas && <Dato label="Notas" value={d.notas} />}
+          <Dato label={t("seg.dato.recogida")} value={d.recogida} />
+          <Dato label={t("seg.dato.destino")} value={d.destino} />
+          <Dato label={t("seg.dato.fechaHora")} value={`${d.fecha} · ${d.hora}`} />
+          <Dato label={t("seg.dato.modelo")} value={d.modelo} />
+          <Dato label={t("seg.dato.pasajeros")} value={String(d.pasajeros)} />
+          <Dato label={t("form.maletas")} value={String(d.maletas)} />
+          {d.telefono && <Dato label={t("form.telefono")} value={d.telefono} />}
+          {d.notas && <Dato label={t("seg.dato.notas")} value={d.notas} />}
         </dl>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -320,7 +324,7 @@ export function BookingForm() {
             search={{ codigo }}
             className="rounded-full bg-ink px-7 py-3 font-semibold text-ink-foreground"
           >
-            Ver estado de la reserva
+            {t("conf.verEstado")}
           </Link>
           <button
             type="button"
@@ -343,15 +347,15 @@ export function BookingForm() {
             }
             className="rounded-full border border-border bg-muted px-7 py-3 font-semibold"
           >
-            Descargar PDF
+            {t("conf.descargarPDF")}
           </button>
           <a
-            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildResumen(d, codigo))}`}
+            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildResumen(d, codigo, es))}`}
             target="_blank"
             rel="noopener noreferrer"
             className="rounded-full border border-border bg-muted px-7 py-3 font-semibold"
           >
-            Enviar por WhatsApp
+            {t("conf.whatsapp")}
           </a>
           <button
             type="button"
@@ -361,7 +365,7 @@ export function BookingForm() {
             }}
             className="rounded-full border border-border px-7 py-3 font-semibold"
           >
-            Hacer otra reserva
+            {t("conf.otra")}
           </button>
         </div>
       </div>
@@ -372,13 +376,13 @@ export function BookingForm() {
     <form onSubmit={handleSubmit} noValidate className="grid gap-5 sm:grid-cols-2">
       <div className="sm:col-span-2">
         <label className={labelClass} htmlFor="nombre">
-          Nombre
+          {t("form.nombre")}
         </label>
         <input
           id="nombre"
           className={fieldClass}
           maxLength={80}
-          placeholder="Tu nombre y apellidos"
+          placeholder={t("form.nombre.ph")}
           value={values.nombre}
           onChange={(e) => update("nombre", e.target.value)}
         />
@@ -387,7 +391,7 @@ export function BookingForm() {
 
       <div>
         <label className={labelClass} htmlFor="fecha">
-          Fecha
+          {t("form.fecha")}
         </label>
         <input
           id="fecha"
@@ -403,7 +407,7 @@ export function BookingForm() {
 
       <div>
         <label className={labelClass} htmlFor="hora">
-          Hora disponible
+          {t("form.hora")}
         </label>
         <select
           id="hora"
@@ -414,10 +418,10 @@ export function BookingForm() {
         >
           <option value="">
             {consultandoHoras
-              ? "Consultando horarios..."
+              ? t("form.hora.consultando")
               : values.fecha
-                ? "Elige un horario"
-                : "Selecciona primero la fecha"}
+                ? t("form.hora.ph")
+                : t("form.hora.fechaPrimero")}
           </option>
           {availableSlots.map((slot) => (
             <option key={slot.value} value={slot.value}>
@@ -428,8 +432,8 @@ export function BookingForm() {
         {values.fecha && !consultandoHoras && (
           <p className="mt-1 text-xs text-muted-foreground">
             {availableSlots.length > 0
-              ? `${availableSlots.length} horarios libres de ${slots.length}`
-              : "Sin horarios libres ese dia, prueba otra fecha"}
+              ? t("form.hora.contador", { libres: availableSlots.length, total: slots.length })
+              : t("form.hora.sinLibres")}
           </p>
         )}
         {errors.hora && <p className="mt-1 text-xs text-destructive">{errors.hora}</p>}
@@ -437,7 +441,7 @@ export function BookingForm() {
 
       {values.fecha && !consultandoHoras && availableSlots.length > 0 && (
         <div className="sm:col-span-2">
-          <p className={labelClass}>Horarios libres</p>
+          <p className={labelClass}>{t("form.hora.libres")}</p>
           <div className="flex flex-wrap gap-2">
             {availableSlots.map((slot) => (
               <button
@@ -460,13 +464,13 @@ export function BookingForm() {
 
       <div>
         <label className={labelClass} htmlFor="recogida">
-          Punto de recogida
+          {t("form.recogida")}
         </label>
         <input
           id="recogida"
           className={fieldClass}
           maxLength={120}
-          placeholder="Aeropuerto VRA, Hotel Melia..."
+          placeholder={t("form.recogida.ph")}
           value={values.recogida}
           onChange={(e) => update("recogida", e.target.value)}
         />
@@ -475,13 +479,13 @@ export function BookingForm() {
 
       <div>
         <label className={labelClass} htmlFor="destino">
-          Destino
+          {t("form.destino")}
         </label>
         <input
           id="destino"
           className={fieldClass}
           maxLength={120}
-          placeholder="Varadero centro, La Habana..."
+          placeholder={t("form.destino.ph")}
           value={values.destino}
           onChange={(e) => update("destino", e.target.value)}
         />
@@ -490,7 +494,7 @@ export function BookingForm() {
 
       <div>
         <label className={labelClass} htmlFor="pasajeros">
-          Pasajeros
+          {t("form.pasajeros")}
         </label>
         <input
           id="pasajeros"
@@ -507,7 +511,7 @@ export function BookingForm() {
 
       <div>
         <label className={labelClass} htmlFor="maletas">
-          Maletas
+          {t("form.maletas")}
         </label>
         <input
           id="maletas"
@@ -520,7 +524,7 @@ export function BookingForm() {
         />
         {avisoMaletas && (
           <p className="mt-1 text-xs font-semibold text-amber-600">
-            Este modelo admite maximo {modeloInfo?.maletas} maletas
+            {t("form.avisoMaletas", { max: modeloInfo?.maletas ?? 0 })}
           </p>
         )}
         {errors.maletas && <p className="mt-1 text-xs text-destructive">{errors.maletas}</p>}
@@ -528,7 +532,7 @@ export function BookingForm() {
 
       <div>
         <label className={labelClass} htmlFor="telefono">
-          Telefono (opcional)
+          {t("form.telefono")}
         </label>
         <input
           id="telefono"
@@ -544,7 +548,7 @@ export function BookingForm() {
 
       <div className="sm:col-span-2">
         <label className={labelClass} htmlFor="modelo">
-          Modelo preferido
+          {t("form.modelo")}
         </label>
         <select
           id="modelo"
@@ -561,23 +565,16 @@ export function BookingForm() {
         </select>
         {modeloInfo && values.modelo !== "Cualquiera" && (
           <p className="mt-1 text-xs text-muted-foreground">
-            Capacidad: {modeloInfo.pax} pasajeros · {modeloInfo.maletas} maletas
-            {modeloInfo.precio != null ? ` · desde ${modeloInfo.precio} USD` : ""}
+            {t("form.capacidad", {
+              pax: modeloInfo.pax,
+              maletas: modeloInfo.maletas,
+              precio: modeloInfo.precio ?? 0,
+            })}
           </p>
         )}
         {sinDisponibilidadDia && (
           <p className="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-800">
-            Este modelo no tiene disponibilidad para ese dia. Elige otro modelo o escribenos
-            por{" "}
-            <a
-              href={`https://wa.me/${WHATSAPP_NUMBER}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold underline"
-            >
-              WhatsApp
-            </a>{" "}
-            para buscar una alternativa.
+            {t("form.sinDispDia")}
           </p>
         )}
         {errors.modelo && <p className="mt-1 text-xs text-destructive">{errors.modelo}</p>}
@@ -585,14 +582,14 @@ export function BookingForm() {
 
       <div className="sm:col-span-2">
         <label className={labelClass} htmlFor="notas">
-          Notas (opcional)
+          {t("form.notas")}
         </label>
         <textarea
           id="notas"
           rows={3}
           maxLength={400}
           className={fieldClass}
-          placeholder="Numero de vuelo, sillita para nino, equipaje extra..."
+          placeholder={t("form.notas.ph")}
           value={values.notas}
           onChange={(e) => update("notas", e.target.value)}
         />
@@ -605,7 +602,7 @@ export function BookingForm() {
           disabled={enviando}
           className="w-full rounded-full bg-ink px-7 py-3.5 font-semibold text-ink-foreground transition hover:opacity-90 disabled:opacity-60 sm:w-auto"
         >
-          {enviando ? "Registrando reserva..." : "Reservar y enviar por WhatsApp"}
+          {enviando ? t("form.submit.registrando") : t("form.submit")}
         </button>
       </div>
     </form>

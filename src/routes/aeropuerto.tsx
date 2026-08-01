@@ -1,35 +1,47 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-
-const TITLE = "Taxi desde el Aeropuerto Varadero (VRA) | Taxi Varadero Cuba";
-const DESCRIPTION =
-  "Taxi privado desde el Aeropuerto Internacional Juan Gualberto Gomez (VRA) a tu hotel en Varadero. Mercedes-Benz con aire acondicionado, precio cerrado y chofer esperandote.";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useLang } from "@/lib/i18n";
 
 const SCHEMA = {
   "@context": "https://schema.org",
   "@type": "TaxiService",
   name: "Taxi Aeropuerto Varadero",
-  description: DESCRIPTION,
+  description: "Taxi privado desde el aeropuerto Juan Gualberto Gomez (VRA)",
   telephone: "+5358117692",
   areaServed: "Varadero, Matanzas, Cuba",
   provider: { "@type": "LocalBusiness", name: "Taxi Varadero Cuba" },
 };
 
+function aeroLangStorage(): "es" | "en" {
+  if (typeof window === "undefined") return "es";
+  return window.localStorage.getItem("vt_lang") === "en" ? "en" : "es";
+}
+
 export const Route = createFileRoute("/aeropuerto")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-    ],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify(SCHEMA),
-      },
-    ],
-  }),
+  head: () => {
+    const es = aeroLangStorage() === "es";
+    const TITLE = es
+      ? "Taxi desde el Aeropuerto Varadero (VRA) | Taxi Varadero Cuba"
+      : "Taxi from Varadero Airport (VRA) | Taxi Varadero Cuba";
+    const DESCRIPTION = es
+      ? "Taxi privado desde el Aeropuerto Internacional Juan Gualberto Gomez (VRA) a tu hotel en Varadero. Mercedes-Benz con aire acondicionado, precio cerrado y chofer esperandote."
+      : "Private taxi from Juan Gualberto Gomez International Airport (VRA) to your hotel in Varadero. Mercedes-Benz with air conditioning, fixed price and a driver waiting for you.";
+    return {
+      meta: [
+        { title: TITLE },
+        { name: "description", content: DESCRIPTION },
+        { property: "og:title", content: TITLE },
+        { property: "og:description", content: DESCRIPTION },
+        { property: "og:type", content: "website" },
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify(SCHEMA),
+        },
+      ],
+    };
+  },
   component: Aeropuerto,
 });
 
@@ -41,6 +53,7 @@ const tarifas = [
 ];
 
 function Aeropuerto() {
+  const { t } = useLang();
   return (
     <main className="bg-background text-foreground">
       <header className="border-b border-border">
@@ -49,11 +62,12 @@ function Aeropuerto() {
             TAXI<span className="text-primary">VARADERO</span>
           </Link>
           <div className="flex items-center gap-3">
+            <LanguageSwitcher />
             <Link
               to="/"
               className="rounded-full border border-border px-5 py-2 text-sm font-semibold"
             >
-              Inicio
+              {t("nav.inicio")}
             </Link>
             <a
               href="https://wa.me/5358117692"
@@ -69,37 +83,31 @@ function Aeropuerto() {
 
       <section className="mx-auto max-w-4xl px-5 py-14">
         <p className="text-xs font-semibold uppercase tracking-[0.35em] text-primary">
-          Aeropuerto Juan Gualberto Gomez (VRA)
+          {t("aero.tagline")}
         </p>
         <h1 className="mt-2 text-4xl leading-tight sm:text-6xl">
-          Taxi desde el aeropuerto de Varadero a tu hotel
+          {t("aero.title")}
         </h1>
         <p className="mt-4 max-w-2xl text-muted-foreground">
-          Te esperamos a la salida de llegadas con tu nombre en un cartel y te llevamos a tu hotel
-          en Varadero o a donde necesites. Flota Mercedes-Benz con aire acondicionado, precio
-          cerrado y seguimiento de tu vuelo: si se retrasa, te esperamos sin coste extra hasta 60
-          minutos.
+          {t("aero.subtitle")}
         </p>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-border bg-card p-6 shadow-lift">
-            <h2 className="text-2xl">Traslados desde el aeropuerto Varadero</h2>
+            <h2 className="text-2xl">{t("aero.c1.title")}</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Recogida en la terminal del Aeropuerto Internacional Juan Gualberto Gomez, a 20
-              minutos de la peninsula de Varadero. Viajas en un Mercedes-Benz privado, sin paradas,
-              con chofer local que habla espanol e ingles.
+              {t("aero.c1.text")}
             </p>
           </div>
           <div className="rounded-2xl border border-border bg-card p-6 shadow-lift">
-            <h2 className="text-2xl">Taxi privado en Cuba</h2>
+            <h2 className="text-2xl">{t("aero.c2.title")}</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              A diferencia del taxi estatal, reservas tu coche con antelacion y el precio queda
-              cerrado antes de subir. Ideal para llegar tranquilo tras el vuelo.
+              {t("aero.c2.text")}
             </p>
           </div>
         </div>
 
-        <h2 className="mt-10 text-3xl sm:text-4xl">Tarifas desde el aeropuerto</h2>
+        <h2 className="mt-10 text-3xl sm:text-4xl">{t("aero.tarifas.title")}</h2>
         <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-card">
           {tarifas.map((t, i) => (
             <div
@@ -121,10 +129,10 @@ function Aeropuerto() {
 
         <div className="sun-gradient mt-10 rounded-3xl p-8 shadow-lift sm:p-12">
           <h2 className="text-3xl text-primary-foreground sm:text-4xl">
-            Reserva tu taxi al aeropuerto Varadero
+            {t("aero.cta.title")}
           </h2>
           <p className="mt-3 max-w-xl text-primary-foreground/80">
-            Cuentanos tu vuelo y te confirmamos al instante. Precio cerrado, sin sorpresas.
+            {t("aero.cta.subtitle")}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -132,7 +140,7 @@ function Aeropuerto() {
               hash="reservar"
               className="rounded-full bg-ink px-7 py-3 font-semibold text-ink-foreground"
             >
-              Reservar ahora
+              {t("aero.reservar")}
             </Link>
             <a
               href="https://wa.me/5358117692"
@@ -140,7 +148,7 @@ function Aeropuerto() {
               rel="noopener noreferrer"
               className="rounded-full border border-primary-foreground/40 px-7 py-3 font-semibold text-primary-foreground"
             >
-              WhatsApp +53 5 811 7692
+              {t("aero.whatsapp")}
             </a>
           </div>
         </div>

@@ -2,27 +2,38 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { consultarReserva, estadoInfo, normalizarCodigo, PASOS, type Reserva } from "@/lib/reservas";
 import { descargarPdfReserva } from "@/lib/pdf";
-
-const TITLE = "Seguimiento de reserva | Taxi Varadero Mercedes-Benz";
-const DESCRIPTION =
-  "Consulta el estado de tu traslado en Varadero con tu numero de reserva: pendiente, confirmada, chofer en camino o viaje completado.";
+import { useLang } from "@/lib/i18n";
 
 type Search = { codigo?: string };
+
+function segLangStorage(): "es" | "en" {
+  if (typeof window === "undefined") return "es";
+  return window.localStorage.getItem("vt_lang") === "en" ? "en" : "es";
+}
 
 export const Route = createFileRoute("/seguimiento")({
   validateSearch: (search: Record<string, unknown>): Search => ({
     codigo: typeof search.codigo === "string" ? search.codigo : undefined,
   }),
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => {
+    const es = segLangStorage() === "es";
+    const TITLE = es
+      ? "Seguimiento de reserva | Taxi Varadero Mercedes-Benz"
+      : "Track your booking | Taxi Varadero Mercedes-Benz";
+    const DESCRIPTION = es
+      ? "Consulta el estado de tu traslado en Varadero con tu numero de reserva: pendiente, confirmada, chofer en camino o viaje completado."
+      : "Check the status of your transfer in Varadero with your booking number: pending, confirmed, driver on the way or completed.";
+    return {
+      meta: [
+        { title: TITLE },
+        { name: "description", content: DESCRIPTION },
+        { property: "og:title", content: TITLE },
+        { property: "og:description", content: DESCRIPTION },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
   component: Seguimiento,
 });
 
@@ -30,6 +41,7 @@ const fieldClass =
   "w-full rounded-xl border border-border bg-card px-4 py-3 text-sm uppercase tracking-widest text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/40";
 
 function Seguimiento() {
+  const { t } = useLang();
   const { codigo } = Route.useSearch();
   const navigate = useNavigate({ from: "/seguimiento" });
   const [input, setInput] = useState(codigo ?? "");
@@ -79,23 +91,22 @@ function Seguimiento() {
             hash="reservar"
             className="sun-gradient rounded-full px-5 py-2 text-sm font-semibold text-primary-foreground shadow-lift"
           >
-            Nueva reserva
+            {t("seg.nueva")}
           </Link>
         </nav>
       </header>
 
       <section className="mx-auto max-w-4xl px-5 py-14">
-        <h1 className="text-4xl sm:text-5xl">Seguimiento de tu reserva</h1>
+        <h1 className="text-4xl sm:text-5xl">{t("seg.title")}</h1>
         <p className="mt-3 max-w-xl text-muted-foreground">
-          Escribe el numero que recibiste al reservar (formato VRD-XXXXXX) y verifica en que
-          estado esta tu traslado.
+          {t("seg.subtitle")}
         </p>
 
         <form onSubmit={buscar} className="mt-8 flex flex-col gap-3 sm:flex-row">
           <input
-            aria-label="Numero de reserva"
+            aria-label={t("seg.ph")}
             className={fieldClass}
-            placeholder="VRD-XXXXXX"
+            placeholder={t("seg.ph")}
             maxLength={12}
             value={input}
             onChange={(e) => setInput(e.target.value.toUpperCase())}
@@ -104,22 +115,21 @@ function Seguimiento() {
             type="submit"
             className="rounded-full bg-ink px-7 py-3 font-semibold text-ink-foreground transition hover:opacity-90"
           >
-            Consultar
+            {t("seg.consultar")}
           </button>
         </form>
 
         {estado === "loading" && (
-          <p className="mt-8 text-sm text-muted-foreground">Buscando tu reserva...</p>
+          <p className="mt-8 text-sm text-muted-foreground">{t("seg.buscando")}</p>
         )}
         {estado === "notfound" && (
           <p className="mt-8 rounded-2xl border border-border bg-muted p-5 text-sm">
-            No encontramos ninguna reserva con ese numero. Revisa que este completo, incluido el
-            prefijo VRD-.
+            {t("seg.noEncontrada")}
           </p>
         )}
         {estado === "error" && (
           <p className="mt-8 rounded-2xl border border-destructive/40 bg-destructive/10 p-5 text-sm text-destructive">
-            Hubo un problema al consultar. Intenta de nuevo en unos segundos.
+            {t("seg.error")}
           </p>
         )}
 
@@ -128,12 +138,12 @@ function Seguimiento() {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-widest text-secondary">
-                  Numero de reserva
+                  {t("seg.numero")}
                 </p>
                 <p className="font-display text-3xl tracking-widest">{reserva.codigo}</p>
               </div>
               <span className={`rounded-full px-4 py-2 text-sm font-semibold ${info.clase}`}>
-                {info.label}
+                {t(`estado.${reserva.estado}`)}
               </span>
             </div>
 
@@ -152,7 +162,7 @@ function Seguimiento() {
                       >
                         {i + 1}
                       </span>
-                      <p className="mt-2 text-sm font-semibold">{estadoInfo(paso).label}</p>
+                      <p className="mt-2 text-sm font-semibold">{t(`estado.${paso}`)}</p>
                     </li>
                   );
                 })}
@@ -160,13 +170,13 @@ function Seguimiento() {
             )}
 
             <dl className="mt-8 grid gap-4 sm:grid-cols-2">
-              <Dato label="Pasajero" value={reserva.nombre} />
-              <Dato label="Fecha y hora" value={`${reserva.fecha} - ${reserva.hora}`} />
-              <Dato label="Recogida" value={reserva.recogida} />
-              <Dato label="Destino" value={reserva.destino} />
-              <Dato label="Pasajeros" value={String(reserva.pasajeros)} />
-              <Dato label="Modelo" value={reserva.modelo} />
-              {reserva.notas && <Dato label="Notas" value={reserva.notas} />}
+              <Dato label={t("seg.dato.pasajero")} value={reserva.nombre} />
+              <Dato label={t("seg.dato.fechaHora")} value={`${reserva.fecha} - ${reserva.hora}`} />
+              <Dato label={t("seg.dato.recogida")} value={reserva.recogida} />
+              <Dato label={t("seg.dato.destino")} value={reserva.destino} />
+              <Dato label={t("seg.dato.pasajeros")} value={String(reserva.pasajeros)} />
+              <Dato label={t("seg.dato.modelo")} value={reserva.modelo} />
+              {reserva.notas && <Dato label={t("seg.dato.notas")} value={reserva.notas} />}
             </dl>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -175,7 +185,7 @@ function Seguimiento() {
                 onClick={() => descargarPdfReserva(reserva)}
                 className="rounded-full border border-border bg-muted px-7 py-3 font-semibold text-foreground transition hover:border-ring"
               >
-                Descargar PDF de la reserva
+                {t("seg.descargarPDF")}
               </button>
               <a
                 href={`https://wa.me/5358117692?text=${encodeURIComponent(
@@ -185,7 +195,7 @@ function Seguimiento() {
                 rel="noopener noreferrer"
                 className="inline-block rounded-full bg-ink px-7 py-3 font-semibold text-ink-foreground"
               >
-                Escribir por WhatsApp
+                {t("seg.whatsapp")}
               </a>
             </div>
           </article>
