@@ -215,6 +215,10 @@ function Admin() {
   const primerDiaMes = hoy.slice(0, 8) + "01";
   const reservasDia = reservas.filter((r) => r.fecha === hoy).length;
   const reservasMes = reservas.filter((r) => r.fecha >= primerDiaMes).length;
+  // Reservas nuevas: creadas hoy y aun activas (pendiente/confirmada) → notificación.
+  const reservasNuevas = reservas.filter(
+    (r) => r.fecha === hoy && (r.estado === "pendiente" || r.estado === "confirmada"),
+  );
 
   // Login
   if (!pin) {
@@ -332,6 +336,43 @@ function Admin() {
           <Contador label="Este mes" valor={reservasMes} />
           <Contador label="Total" valor={reservas.length} />
         </div>
+
+        {/* Notificaciones: reservas nuevas del dia */}
+        {reservasNuevas.length > 0 && (
+          <div className="mt-6 rounded-2xl border border-primary/40 bg-primary/5 p-5">
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-semibold">
+                <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-primary" />
+                {reservasNuevas.length} reserva(s) nueva(s) hoy
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  window.open(
+                    `https://wa.me/5358117692?text=${encodeURIComponent(
+                      reservasNuevas
+                        .map((r) => `${r.codigo} - ${r.nombre} - ${r.hora} - ${r.recogida} → ${r.destino}`)
+                        .join("\n"),
+                    )}`,
+                    "_blank",
+                    "noopener,noreferrer",
+                  )
+                }
+                className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-ink-foreground"
+              >
+                Avisar por WhatsApp
+              </button>
+            </div>
+            <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
+              {reservasNuevas.map((r) => (
+                <li key={r.codigo}>
+                  <span className="font-semibold text-foreground">{r.codigo}</span> · {r.nombre} ·{" "}
+                  {r.hora} · {r.recogida} → {r.destino}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {/* Buscador */}
         <input

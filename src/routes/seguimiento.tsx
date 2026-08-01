@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { consultarReserva, estadoInfo, normalizarCodigo, PASOS, type Reserva } from "@/lib/reservas";
 import { descargarPdfReserva } from "@/lib/pdf";
 import { useLang } from "@/lib/i18n";
+import { todayISO } from "@/lib/availability";
 
 type Search = { codigo?: string };
 
@@ -41,7 +42,9 @@ const fieldClass =
   "w-full rounded-xl border border-border bg-card px-4 py-3 text-sm uppercase tracking-widest text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/40";
 
 function Seguimiento() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const es = lang === "es";
+  const hoy = todayISO();
   const { codigo } = Route.useSearch();
   const navigate = useNavigate({ from: "/seguimiento" });
   const [input, setInput] = useState(codigo ?? "");
@@ -148,6 +151,28 @@ function Seguimiento() {
             </div>
 
             <p className="mt-4 text-sm text-muted-foreground">{info.descripcion}</p>
+
+            {reserva.fecha === hoy && reserva.estado !== "cancelada" && reserva.estado !== "completada" && (
+              <div className="mt-5 rounded-2xl border border-primary/40 bg-primary/5 p-4">
+                <p className="text-sm font-semibold">
+                  {es
+                    ? `Tu taxi te espera hoy a las ${reserva.hora}. Puedes confirmar por WhatsApp.`
+                    : `Your taxi is waiting today at ${reserva.hora}. You can confirm on WhatsApp.`}
+                </p>
+                <a
+                  href={`https://wa.me/5358117692?text=${encodeURIComponent(
+                    es
+                      ? `Hola, confirmo mi reserva ${reserva.codigo} de hoy a las ${reserva.hora}.`
+                      : `Hi, I confirm my booking ${reserva.codigo} today at ${reserva.hora}.`,
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-block rounded-full bg-ink px-5 py-2 text-sm font-semibold text-ink-foreground"
+                >
+                  {es ? "Confirmar por WhatsApp" : "Confirm on WhatsApp"}
+                </a>
+              </div>
+            )}
 
             {reserva.estado !== "cancelada" && (
               <ol className="mt-6 grid gap-3 sm:grid-cols-4">
