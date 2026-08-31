@@ -18,6 +18,9 @@ dist-ssr
 .vinxi
 .tanstack/**
 .nitro
+
+# Node portable para la demo USB (PORTABLE.md)
+portable
 *.local
 
 # Wrangler / Cloudflare
