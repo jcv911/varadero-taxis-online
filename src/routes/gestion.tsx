@@ -11,6 +11,7 @@ import {
   PASOS,
   type Reserva,
 } from "@/lib/reservas";
+import { iniciarSesion, sesionActual, cerrarSesion, type AdminUser } from "@/lib/auth";
 import {
   Table,
   TableBody,
@@ -28,7 +29,6 @@ import {
 } from "@/lib/modelos";
 
 const TITLE = "Admin | Taxi Varadero Mercedes-Benz";
-const PIN_KEY = "vt_admin_pin";
 
 const TABS = ["todas", ...PASOS, "cancelada"] as const;
 
@@ -43,19 +43,122 @@ const fieldClass =
   "w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/40";
 
 function Admin() {
-  const [pin, setPin] = useState(
-    () => (typeof window !== "undefined" ? sessionStorage.getItem(PIN_KEY) ?? "" : ""),
-  );
-  const [pinInput, setPinInput] = useState("");
-  const [loginError, setLoginError] = useState<string | null>(null);
+  const [admin, setAdmin] = useState<AdminUser | null>(null);
+  const [cargandoSesion, setCargandoSesion] = useState(true);
+
+  // Restaurar sesion al abrir el panel (Supabase persiste el token).
+  useEffect(() => {
+    sesionActual()
+      .then(setAdmin)
+      .catch(() => setAdmin(null))
+      .finally(() => setCargandoSesion(false));
+  }, []);
+
+  const handleLogin = async (user: AdminUser) => {
+    setAdmin(user);
+    toast.success("Sesion iniciada");
+  };
+
+  const handleLogout = async () => {
+    await cerrarSesion();
+    setAdmin(null);
+  };
+
+  if (cargandoSesion) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background text-foreground">
+        <p className="text-sm text-muted-foreground">Cargando...</p>
+      </main>
+    );
+  }
+
+  if (!admin) {
+    return <Login onLogin={handleLogin} />;
+  }
+
+  return <Dashboard admin={admin} onLogout={handleLogout} />;
+}
+
+function Login({ onLogin }: { onLogin: (user: AdminUser) => void }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const [intentando, setIntentando] = useState(false);
-  // Candado anti fuerza bruta en el navegador: 5 fallos -> bloqueo 15 min.
-  const [intentosFallidos, setIntentosFallidos] = useState(() =>
-    typeof window !== "undefined" ? Number(sessionStorage.getItem("vt_pin_fallidos") ?? "0") || 0 : 0,
+
+  const enviar = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+    setIntentando(true);
+    try {
+      const user = await iniciarSesion(email, password);
+      onLogin(user);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo iniciar sesion");
+    } finally {
+      setIntentando(false);
+    }
+  };
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
+      <div className="w-full max-w-sm">
+        <div className="text-center">
+          <Link to="/" className="font-display text-3xl tracking-widest">
+            TAXI<span className="text-primary">VARADERO</span>
+          </Link>
+          <p className="mt-2 text-sm text-muted-foreground">Acceso del administrador</p>
+        </div>
+        <form
+          onSubmit={enviar}
+          className="mt-8 rounded-3xl border border-border bg-card p-6 shadow-lift sm:p-8"
+        >
+          <label
+            htmlFor="admin-email"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-widest text-secondary"
+          >
+            Correo
+          </label>
+          <input
+            id="admin-email"
+            type="email"
+            autoComplete="username"
+            required
+            className={fieldClass}
+            placeholder="admin@taxisvaradero.cu"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <label
+            htmlFor="admin-password"
+            className="mb-1.5 mt-4 block text-xs font-semibold uppercase tracking-widest text-secondary"
+          >
+            Contrasena
+          </label>
+          <input
+            id="admin-password"
+            type="password"
+            autoComplete="current-password"
+            required
+            className={fieldClass}
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
+          <button
+            type="submit"
+            disabled={intentando}
+            className="mt-5 w-full rounded-full bg-ink px-7 py-3 font-semibold text-ink-foreground transition hover:opacity-90 disabled:opacity-60"
+          >
+            {intentando ? "Comprobando..." : "Entrar"}
+          </button>
+        </form>
+      </div>
+    </main>
   );
-  const [bloqueadoHasta, setBloqueadoHasta] = useState(() =>
-    typeof window !== "undefined" ? Number(sessionStorage.getItem("vt_pin_bloqueado") ?? "0") || 0 : 0,
-  );
+}
+
+function Dashboard({ admin, onLogout }: { admin: AdminUser; onLogout: () => void }) {
   const [filtro, setFiltro] = useState<string>("todas");
   const [busqueda, setBusqueda] = useState("");
   const [seccion, setSeccion] = useState<"reservas" | "modelos">("reservas");
@@ -66,83 +169,31 @@ function Admin() {
 
   const queryClient = useQueryClient();
 
-  const { data: reservas = [], isLoading, isError } = useQuery({
-    queryKey: ["admin-reservas", pin],
-    queryFn: () => listarReservas(pin),
-    enabled: !!pin,
+  const {
+    data: reservas = [],
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["admin-reservas"],
+    queryFn: () => listarReservas(),
   });
 
   const { data: modelos = [], isLoading: cargandoModelos } = useQuery({
     queryKey: ["modelos"],
     queryFn: () => listarModelos(),
-    enabled: !!pin,
   });
 
-  // Si el PIN guardado deja de ser valido, volvemos al login.
+  // Si la sesion deja de ser valida (token expirado / revocado), volver al login.
   useEffect(() => {
     if (isError) {
-      sessionStorage.removeItem(PIN_KEY);
-      setPin("");
-      setLoginError("Sesion invalida, vuelve a ingresar el PIN");
+      toast.error("Sesion invalida, vuelve a entrar");
+      onLogout();
     }
-  }, [isError]);
-
-  const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setLoginError(null);
-    const limpio = pinInput.trim();
-    if (!limpio) {
-      setLoginError("Escribe el PIN");
-      return;
-    }
-
-    // Candado: si sigue bloqueado, no permitir.
-    if (bloqueadoHasta > Date.now()) {
-      setLoginError("Demasiados intentos, espera unos minutos");
-      return;
-    }
-
-    setIntentando(true);
-    try {
-      await listarReservas(limpio);
-      // PIN correcto: limpiar intentos.
-      sessionStorage.removeItem("vt_pin_fallidos");
-      sessionStorage.removeItem("vt_pin_bloqueado");
-      setIntentosFallidos(0);
-      setBloqueadoHasta(0);
-      sessionStorage.setItem(PIN_KEY, limpio);
-      setPin(limpio);
-      setPinInput("");
-    } catch {
-      // PIN incorrecto: incrementar contador y bloquear a los 5.
-      const nuevo = intentosFallidos + 1;
-      setIntentosFallidos(nuevo);
-      if (nuevo >= 5) {
-        const hasta = Date.now() + 15 * 60 * 1000;
-        sessionStorage.setItem("vt_pin_bloqueado", String(hasta));
-        setBloqueadoHasta(hasta);
-        sessionStorage.setItem("vt_pin_fallidos", "0");
-        setIntentosFallidos(0);
-        setLoginError("Demasiados intentos, espera 15 minutos");
-      } else {
-        sessionStorage.setItem("vt_pin_fallidos", String(nuevo));
-        setLoginError(`PIN incorrecto (intento ${nuevo} de 5)`);
-      }
-    } finally {
-      setIntentando(false);
-    }
-  };
-
-  const logout = () => {
-    sessionStorage.removeItem(PIN_KEY);
-    setPin("");
-    setFiltro("todas");
-    setBusqueda("");
-  };
+  }, [isError, onLogout]);
 
   const updateMutation = useMutation({
     mutationFn: ({ codigo, estado }: { codigo: string; estado: string }) =>
-      actualizarEstado(pin, codigo, estado),
+      actualizarEstado(codigo, estado),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-reservas"] });
       toast.success("Estado actualizado");
@@ -156,8 +207,8 @@ function Admin() {
       input,
     }: {
       codigo: string;
-      input: Parameters<typeof editarReserva>[2];
-    }) => editarReserva(pin, codigo, input),
+      input: Parameters<typeof editarReserva>[1];
+    }) => editarReserva(codigo, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-reservas"] });
       toast.success("Reserva actualizada");
@@ -167,7 +218,7 @@ function Admin() {
   });
 
   const eliminarReservaMutation = useMutation({
-    mutationFn: (codigo: string) => eliminarReserva(pin, codigo),
+    mutationFn: (codigo: string) => eliminarReserva(codigo),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-reservas"] });
       toast.success("Reserva eliminada");
@@ -177,8 +228,7 @@ function Admin() {
   });
 
   const guardarMutation = useMutation({
-    mutationFn: (input: Omit<Parameters<typeof guardarModelo>[0], "pin">) =>
-      guardarModelo({ ...input, pin }),
+    mutationFn: (input: Omit<Parameters<typeof guardarModelo>[0], never>) => guardarModelo(input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["modelos"] });
       toast.success("Modelo guardado");
@@ -189,7 +239,7 @@ function Admin() {
   });
 
   const eliminarMutation = useMutation({
-    mutationFn: (id: string) => eliminarModelo(id, pin),
+    mutationFn: (id: string) => eliminarModelo(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["modelos"] });
       toast.success("Modelo desactivado");
@@ -220,58 +270,6 @@ function Admin() {
     (r) => r.fecha === hoy && (r.estado === "pendiente" || r.estado === "confirmada"),
   );
 
-  // Login
-  if (!pin) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
-        <div className="w-full max-w-sm">
-          <div className="text-center">
-            <Link to="/" className="font-display text-3xl tracking-widest">
-              TAXI<span className="text-primary">VARADERO</span>
-            </Link>
-            <p className="mt-2 text-sm text-muted-foreground">Acceso del administrador</p>
-          </div>
-          <form
-            onSubmit={handleLogin}
-            className="mt-8 rounded-3xl border border-border bg-card p-6 shadow-lift sm:p-8"
-          >
-            <label
-              htmlFor="admin-pin"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-widest text-secondary"
-            >
-              PIN de acceso
-            </label>
-            <input
-              id="admin-pin"
-              type="password"
-              inputMode="numeric"
-              autoComplete="off"
-              maxLength={10}
-              className={fieldClass}
-              placeholder="••••••"
-              value={pinInput}
-              disabled={bloqueadoHasta > Date.now()}
-              onChange={(e) => setPinInput(e.target.value)}
-            />
-            {loginError && <p className="mt-2 text-xs text-destructive">{loginError}</p>}
-            <button
-              type="submit"
-              disabled={intentando || bloqueadoHasta > Date.now()}
-              className="mt-5 w-full rounded-full bg-ink px-7 py-3 font-semibold text-ink-foreground transition hover:opacity-90 disabled:opacity-60"
-            >
-              {bloqueadoHasta > Date.now()
-                ? "Bloqueado (espera unos minutos)"
-                : intentando
-                  ? "Comprobando..."
-                  : "Entrar"}
-            </button>
-          </form>
-        </div>
-      </main>
-    );
-  }
-
-  // Dashboard
   return (
     <main className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border">
@@ -280,6 +278,7 @@ function Admin() {
             TAXI<span className="text-primary">VARADERO</span>
           </Link>
           <div className="flex items-center gap-3">
+            <span className="hidden text-xs text-muted-foreground sm:inline">{admin.email}</span>
             <Link
               to="/"
               className="rounded-full border border-border px-5 py-2 text-sm font-semibold"
@@ -288,7 +287,7 @@ function Admin() {
             </Link>
             <button
               type="button"
-              onClick={logout}
+              onClick={onLogout}
               className="rounded-full border border-destructive/40 px-5 py-2 text-sm font-semibold text-destructive transition hover:bg-destructive/10"
             >
               Salir
@@ -330,140 +329,143 @@ function Admin() {
 
         {seccion === "reservas" && (
           <>
-        {/* Contadores */}
-        <div className="mt-6 grid gap-3 sm:grid-cols-3">
-          <Contador label="Reservas hoy" valor={reservasDia} />
-          <Contador label="Este mes" valor={reservasMes} />
-          <Contador label="Total" valor={reservas.length} />
-        </div>
-
-        {/* Notificaciones: reservas nuevas del dia */}
-        {reservasNuevas.length > 0 && (
-          <div className="mt-6 rounded-2xl border border-primary/40 bg-primary/5 p-5">
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-semibold">
-                <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-primary" />
-                {reservasNuevas.length} reserva(s) nueva(s) hoy
-              </p>
-              <button
-                type="button"
-                onClick={() =>
-                  window.open(
-                    `https://wa.me/5358117692?text=${encodeURIComponent(
-                      reservasNuevas
-                        .map((r) => `${r.codigo} - ${r.nombre} - ${r.hora} - ${r.recogida} → ${r.destino}`)
-                        .join("\n"),
-                    )}`,
-                    "_blank",
-                    "noopener,noreferrer",
-                  )
-                }
-                className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-ink-foreground"
-              >
-                Avisar por WhatsApp
-              </button>
+            {/* Contadores */}
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+              <Contador label="Reservas hoy" valor={reservasDia} />
+              <Contador label="Este mes" valor={reservasMes} />
+              <Contador label="Total" valor={reservas.length} />
             </div>
-            <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
-              {reservasNuevas.map((r) => (
-                <li key={r.codigo}>
-                  <span className="font-semibold text-foreground">{r.codigo}</span> · {r.nombre} ·{" "}
-                  {r.hora} · {r.recogida} → {r.destino}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
 
-        {/* Buscador */}
-        <input
-          type="search"
-          aria-label="Buscar por codigo o nombre"
-          placeholder="Buscar por codigo VRD-... o nombre"
-          className={`${fieldClass} mt-6 max-w-md`}
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-        />
-
-        {/* Filtros por estado */}
-        <div className="mt-4 flex flex-wrap gap-2">
-          {TABS.map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setFiltro(tab)}
-              aria-pressed={filtro === tab}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
-                filtro === tab
-                  ? "border-transparent bg-ink text-ink-foreground"
-                  : "border-border bg-muted text-foreground hover:border-ring"
-              }`}
-            >
-              {tab === "en_camino" ? "en camino" : tab} · {contar(tab)}
-            </button>
-          ))}
-        </div>
-
-        {isLoading && <p className="mt-10 text-sm text-muted-foreground">Cargando reservas...</p>}
-
-        {!isLoading && filtradas.length === 0 && (
-          <p className="mt-10 rounded-2xl border border-border bg-muted p-5 text-sm">
-            No hay reservas que coincidan con la busqueda.
-          </p>
-        )}
-
-        {!isLoading && filtradas.length > 0 && (
-          <div className="mt-8 overflow-x-auto rounded-2xl border border-border bg-card">
-            <Table className="min-w-[860px]">
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead>Codigo</TableHead>
-                  <TableHead>Pasajero</TableHead>
-                  <TableHead>Telefono</TableHead>
-                  <TableHead>Fecha / hora</TableHead>
-                  <TableHead>Ruta</TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead className="text-right">Acciones</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtradas.map((r) => (
-                  <FilaReserva
-                    key={r.codigo}
-                    reserva={r}
-                    ocupado={updateMutation.isPending}
-                    onCambiar={(estado) =>
-                      updateMutation.mutate({ codigo: r.codigo, estado })
+            {/* Notificaciones: reservas nuevas del dia */}
+            {reservasNuevas.length > 0 && (
+              <div className="mt-6 rounded-2xl border border-primary/40 bg-primary/5 p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-semibold">
+                    <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-primary" />
+                    {reservasNuevas.length} reserva(s) nueva(s) hoy
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      window.open(
+                        `https://wa.me/5358117692?text=${encodeURIComponent(
+                          reservasNuevas
+                            .map(
+                              (r) =>
+                                `${r.codigo} - ${r.nombre} - ${r.hora} - ${r.recogida} → ${r.destino}`,
+                            )
+                            .join("\n"),
+                        )}`,
+                        "_blank",
+                        "noopener,noreferrer",
+                      )
                     }
-                    onEditar={() => setEditandoReserva(r)}
-                    onEliminar={() => setConfirmarEliminar(r)}
-                  />
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        )}
+                    className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-ink-foreground"
+                  >
+                    Avisar por WhatsApp
+                  </button>
+                </div>
+                <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
+                  {reservasNuevas.map((r) => (
+                    <li key={r.codigo}>
+                      <span className="font-semibold text-foreground">{r.codigo}</span> · {r.nombre}{" "}
+                      · {r.hora} · {r.recogida} → {r.destino}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-        {editandoReserva && (
-          <FormularioEditarReserva
-            reserva={editandoReserva}
-            modelos={modelos}
-            guardando={editarMutation.isPending}
-            onCancel={() => setEditandoReserva(null)}
-            onGuardar={(input) =>
-              editarMutation.mutate({ codigo: editandoReserva.codigo, input })
-            }
-          />
-        )}
+            {/* Buscador */}
+            <input
+              type="search"
+              aria-label="Buscar por codigo o nombre"
+              placeholder="Buscar por codigo VRD-... o nombre"
+              className={`${fieldClass} mt-6 max-w-md`}
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+            />
 
-        {confirmarEliminar && (
-          <ConfirmarEliminar
-            reserva={confirmarEliminar}
-            eliminando={eliminarReservaMutation.isPending}
-            onCancel={() => setConfirmarEliminar(null)}
-            onConfirmar={() => eliminarReservaMutation.mutate(confirmarEliminar.codigo)}
-          />
-        )}
-        </>
+            {/* Filtros por estado */}
+            <div className="mt-4 flex flex-wrap gap-2">
+              {TABS.map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setFiltro(tab)}
+                  aria-pressed={filtro === tab}
+                  className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
+                    filtro === tab
+                      ? "border-transparent bg-ink text-ink-foreground"
+                      : "border-border bg-muted text-foreground hover:border-ring"
+                  }`}
+                >
+                  {tab === "en_camino" ? "en camino" : tab} · {contar(tab)}
+                </button>
+              ))}
+            </div>
+
+            {isLoading && (
+              <p className="mt-10 text-sm text-muted-foreground">Cargando reservas...</p>
+            )}
+
+            {!isLoading && filtradas.length === 0 && (
+              <p className="mt-10 rounded-2xl border border-border bg-muted p-5 text-sm">
+                No hay reservas que coincidan con la busqueda.
+              </p>
+            )}
+
+            {!isLoading && filtradas.length > 0 && (
+              <div className="mt-8 overflow-x-auto rounded-2xl border border-border bg-card">
+                <Table className="min-w-[860px]">
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead>Codigo</TableHead>
+                      <TableHead>Pasajero</TableHead>
+                      <TableHead>Telefono</TableHead>
+                      <TableHead>Fecha / hora</TableHead>
+                      <TableHead>Ruta</TableHead>
+                      <TableHead>Estado</TableHead>
+                      <TableHead className="text-right">Acciones</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filtradas.map((r) => (
+                      <FilaReserva
+                        key={r.codigo}
+                        reserva={r}
+                        ocupado={updateMutation.isPending}
+                        onCambiar={(estado) => updateMutation.mutate({ codigo: r.codigo, estado })}
+                        onEditar={() => setEditandoReserva(r)}
+                        onEliminar={() => setConfirmarEliminar(r)}
+                      />
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+
+            {editandoReserva && (
+              <FormularioEditarReserva
+                reserva={editandoReserva}
+                modelos={modelos}
+                guardando={editarMutation.isPending}
+                onCancel={() => setEditandoReserva(null)}
+                onGuardar={(input) =>
+                  editarMutation.mutate({ codigo: editandoReserva.codigo, input })
+                }
+              />
+            )}
+
+            {confirmarEliminar && (
+              <ConfirmarEliminar
+                reserva={confirmarEliminar}
+                eliminando={eliminarReservaMutation.isPending}
+                onCancel={() => setConfirmarEliminar(null)}
+                onConfirmar={() => eliminarReservaMutation.mutate(confirmarEliminar.codigo)}
+              />
+            )}
+          </>
         )}
 
         {seccion === "modelos" && (
@@ -503,7 +505,7 @@ function ModelosAdmin({
   setEditando: (m: Modelo | null) => void;
   creando: boolean;
   setCreando: (b: boolean) => void;
-  guardar: (input: Omit<Parameters<typeof guardarModelo>[0], "pin">) => void;
+  guardar: (input: Omit<Parameters<typeof guardarModelo>[0], never>) => void;
   guardando: boolean;
   eliminar: (id: string) => void;
   eliminando: boolean;
@@ -625,7 +627,7 @@ function FormularioModelo({
   modelo: Modelo | null;
   guardando: boolean;
   onCancel: () => void;
-  onGuardar: (input: Omit<Parameters<typeof guardarModelo>[0], "pin">) => void;
+  onGuardar: (input: Omit<Parameters<typeof guardarModelo>[0], never>) => void;
 }) {
   const [nombre, setNombre] = useState(modelo?.nombre ?? "");
   const [pasajeros, setPasajeros] = useState(String(modelo?.pasajeros ?? 4));
@@ -772,9 +774,7 @@ function FormularioModelo({
           value={unidadesDia}
           onChange={(e) => setUnidadesDia(e.target.value)}
         />
-        <p className="mt-1 text-xs text-muted-foreground">
-          Max. reservas de este modelo por dia
-        </p>
+        <p className="mt-1 text-xs text-muted-foreground">Max. reservas de este modelo por dia</p>
       </div>
       <div>
         <label className={modeloLabel} htmlFor="m-imagen">
@@ -803,11 +803,7 @@ function FormularioModelo({
             />
           </label>
           {imagenUrl && (
-            <img
-              src={imagenUrl}
-              alt="Vista previa"
-              className="h-16 w-24 rounded-lg object-cover"
-            />
+            <img src={imagenUrl} alt="Vista previa" className="h-16 w-24 rounded-lg object-cover" />
           )}
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
@@ -816,11 +812,7 @@ function FormularioModelo({
       </div>
       <div className="sm:col-span-2 flex items-center gap-3">
         <label className="flex items-center gap-2 text-sm font-semibold">
-          <input
-            type="checkbox"
-            checked={activo}
-            onChange={(e) => setActivo(e.target.checked)}
-          />
+          <input type="checkbox" checked={activo} onChange={(e) => setActivo(e.target.checked)} />
           Activo (visible en reservas y web)
         </label>
       </div>
@@ -985,7 +977,7 @@ function FormularioEditarReserva({
   modelos: Modelo[];
   guardando: boolean;
   onCancel: () => void;
-  onGuardar: (input: Parameters<typeof editarReserva>[2]) => void;
+  onGuardar: (input: Parameters<typeof editarReserva>[1]) => void;
 }) {
   const [nombre, setNombre] = useState(reserva.nombre);
   const [telefono, setTelefono] = useState(reserva.telefono ?? "");
@@ -1011,7 +1003,7 @@ function FormularioEditarReserva({
       return;
     }
     if (pax < 1 || pax > 4) {
-      setError("Los pasajeros deben estar entre 1 y 4");
+      setError("Las pasajeros deben estar entre 1 y 4");
       return;
     }
     onGuardar({
@@ -1028,7 +1020,10 @@ function FormularioEditarReserva({
   };
 
   return (
-    <form onSubmit={enviar} className="mt-6 grid max-w-2xl gap-5 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2">
+    <form
+      onSubmit={enviar}
+      className="mt-6 grid max-w-2xl gap-5 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2"
+    >
       <div className="sm:col-span-2">
         <p className="font-display text-2xl">Editar reserva {reserva.codigo}</p>
       </div>
@@ -1036,51 +1031,108 @@ function FormularioEditarReserva({
         <label className={modeloLabel} htmlFor="r-nombre">
           Nombre
         </label>
-        <input id="r-nombre" className={modeloField} maxLength={80} required value={nombre} onChange={(e) => setNombre(e.target.value)} />
+        <input
+          id="r-nombre"
+          className={modeloField}
+          maxLength={80}
+          required
+          value={nombre}
+          onChange={(e) => setNombre(e.target.value)}
+        />
       </div>
       <div>
         <label className={modeloLabel} htmlFor="r-telefono">
           Telefono
         </label>
-        <input id="r-telefono" className={modeloField} maxLength={20} value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+        <input
+          id="r-telefono"
+          className={modeloField}
+          maxLength={20}
+          value={telefono}
+          onChange={(e) => setTelefono(e.target.value)}
+        />
       </div>
       <div>
         <label className={modeloLabel} htmlFor="r-recogida">
           Recogida
         </label>
-        <input id="r-recogida" className={modeloField} maxLength={120} required value={recogida} onChange={(e) => setRecogida(e.target.value)} />
+        <input
+          id="r-recogida"
+          className={modeloField}
+          maxLength={120}
+          required
+          value={recogida}
+          onChange={(e) => setRecogida(e.target.value)}
+        />
       </div>
       <div>
         <label className={modeloLabel} htmlFor="r-destino">
           Destino
         </label>
-        <input id="r-destino" className={modeloField} maxLength={120} required value={destino} onChange={(e) => setDestino(e.target.value)} />
+        <input
+          id="r-destino"
+          className={modeloField}
+          maxLength={120}
+          required
+          value={destino}
+          onChange={(e) => setDestino(e.target.value)}
+        />
       </div>
       <div>
         <label className={modeloLabel} htmlFor="r-fecha">
           Fecha
         </label>
-        <input id="r-fecha" type="date" className={modeloField} required value={fecha} onChange={(e) => setFecha(e.target.value)} />
+        <input
+          id="r-fecha"
+          type="date"
+          className={modeloField}
+          required
+          value={fecha}
+          onChange={(e) => setFecha(e.target.value)}
+        />
       </div>
       <div>
         <label className={modeloLabel} htmlFor="r-hora">
           Hora
         </label>
-        <input id="r-hora" type="time" step={1800} className={modeloField} required value={hora} onChange={(e) => setHora(e.target.value)} />
+        <input
+          id="r-hora"
+          type="time"
+          step={1800}
+          className={modeloField}
+          required
+          value={hora}
+          onChange={(e) => setHora(e.target.value)}
+        />
       </div>
       <div>
         <label className={modeloLabel} htmlFor="r-pasajeros">
           Pasajeros
         </label>
-        <input id="r-pasajeros" type="number" min={1} max={4} className={modeloField} value={pasajeros} onChange={(e) => setPasajeros(e.target.value)} />
+        <input
+          id="r-pasajeros"
+          type="number"
+          min={1}
+          max={4}
+          className={modeloField}
+          value={pasajeros}
+          onChange={(e) => setPasajeros(e.target.value)}
+        />
       </div>
       <div>
         <label className={modeloLabel} htmlFor="r-modelo">
           Modelo
         </label>
-        <select id="r-modelo" className={modeloField} value={modelo} onChange={(e) => setModelo(e.target.value)}>
+        <select
+          id="r-modelo"
+          className={modeloField}
+          value={modelo}
+          onChange={(e) => setModelo(e.target.value)}
+        >
           {nombresModelos.map((n) => (
-            <option key={n} value={n}>{n}</option>
+            <option key={n} value={n}>
+              {n}
+            </option>
           ))}
         </select>
       </div>
@@ -1088,14 +1140,29 @@ function FormularioEditarReserva({
         <label className={modeloLabel} htmlFor="r-notas">
           Notas
         </label>
-        <textarea id="r-notas" rows={2} maxLength={400} className={modeloField} value={notas} onChange={(e) => setNotas(e.target.value)} />
+        <textarea
+          id="r-notas"
+          rows={2}
+          maxLength={400}
+          className={modeloField}
+          value={notas}
+          onChange={(e) => setNotas(e.target.value)}
+        />
       </div>
       {error && <p className="text-xs text-destructive sm:col-span-2">{error}</p>}
       <div className="sm:col-span-2 flex gap-3">
-        <button type="submit" disabled={guardando} className="rounded-full bg-ink px-7 py-3 font-semibold text-ink-foreground transition hover:opacity-90 disabled:opacity-60">
+        <button
+          type="submit"
+          disabled={guardando}
+          className="rounded-full bg-ink px-7 py-3 font-semibold text-ink-foreground transition hover:opacity-90 disabled:opacity-60"
+        >
           {guardando ? "Guardando..." : "Guardar cambios"}
         </button>
-        <button type="button" onClick={onCancel} className="rounded-full border border-border px-7 py-3 font-semibold">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="rounded-full border border-border px-7 py-3 font-semibold"
+        >
           Cancelar
         </button>
       </div>
@@ -1119,11 +1186,17 @@ function ConfirmarEliminar({
       <div className="w-full max-w-sm rounded-3xl border border-border bg-card p-6 shadow-lift">
         <h3 className="text-xl font-semibold">Eliminar reserva</h3>
         <p className="mt-2 text-sm text-muted-foreground">
-          Estas por eliminar la reserva <span className="font-semibold text-foreground">{reserva.codigo}</span> de{" "}
-          <span className="font-semibold text-foreground">{reserva.nombre}</span>. Esta accion no se puede deshacer.
+          Estas por eliminar la reserva{" "}
+          <span className="font-semibold text-foreground">{reserva.codigo}</span> de{" "}
+          <span className="font-semibold text-foreground">{reserva.nombre}</span>. Esta accion no se
+          puede deshacer.
         </p>
         <div className="mt-6 flex justify-end gap-3">
-          <button type="button" onClick={onCancel} className="rounded-full border border-border px-6 py-2 text-sm font-semibold">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="rounded-full border border-border px-6 py-2 text-sm font-semibold"
+          >
             Cancelar
           </button>
           <button

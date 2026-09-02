@@ -40,3 +40,6 @@ portable
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Informe PDF pesado (se regenera con node scripts/generar-informe.js)
+informe-sistema-reservas.pdf

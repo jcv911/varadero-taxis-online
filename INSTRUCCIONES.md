@@ -24,17 +24,18 @@ npm run dev          # arranca en http://localhost:8080/
 | Ruta | Qué es |
 |---|---|
 | `src/routes/index.tsx` | Landing principal |
-| `src/routes/gestion.tsx` | **Panel admin** (ruta oculta `/gestion`, PIN `246810`) |
+| `src/routes/gestion.tsx` | **Panel admin** (ruta oculta `/gestion`, login email/contraseña vía Supabase Auth) |
 | `src/routes/seguimiento.tsx` | Tracker del cliente (`/seguimiento?codigo=VRD-...`) |
 | `src/routes/aeropuerto.tsx` | Página SEO de aeropuerto |
 | `src/components/BookingForm.tsx` | Formulario de reserva |
 | `src/lib/modelos.ts`, `reservas.ts` | Clientes de Supabase (RPC) |
+| `src/lib/auth.ts` | Login/logout del admin (Supabase Auth) |
 | `src/lib/pdf.ts` | Generador de PDF de reserva |
 | `supabase/migrations/*.sql` | Migraciones SQL (se aplican en Lovable) |
 
 ## El flujo de trabajo (IMPORTANTE)
 
-1. **Desarrollo local**: `npm run dev` → editas → `npx tsc --noEmit` para verificar tipos.
+1. **Desarrollo local**: `npm run dev` → editas → `npm run typecheck` y `npm test` para verificar.
 2. **Guardar cambios (git)**: tras cada tarea terminada se hace `git add -A` + `git commit`.
 3. **Backup a otro disco**: ejecutar `scripts\backup.ps1` (copia a `D:\varadero-taxis-backup`). **Hacerlo SIEMPRE al terminar una tarea.**
 4. **Cambios de base de datos (migraciones)**: cada cambio que toca la BD se escribe en `supabase/migrations/<fecha>.sql` y **se aplica manualmente** en Lovable:
@@ -43,9 +44,9 @@ npm run dev          # arranca en http://localhost:8080/
 
 ## Seguridad / cosas a no tocar
 
-- **PIN admin** = `246810`, está en la BD (función `admin_pin()`), NO en el código. Para cambiarlo, editar la migración.
+- **Admin**: login con email + contraseña (Supabase Auth). El usuario admin se crea en el dashboard de Supabase → Authentication → Users, y su UID se registra en la tabla `admins` (migración `20260901060000_auth_admin.sql`). El PIN `246810` ya **no existe**.
 - **Claves Supabase**: en `.env` (no se versiona en git). No subirlas a repositorios públicos.
-- El candado anti fuerza bruta (5 fallos → 15 min) se maneja en el navegador.
+- Las RPCs de administración (`listar_reservas`, `editar_reserva`, `eliminar_reserva`, `guardar_modelo`, ...) solo aceptan usuarios en la tabla `admins`; los datos de clientes (teléfonos) ya no viajan con la anon key.
 - **NO reescribir historial git** (el proyecto está conectado a Lovable; fuerza push/amend puede romper la sincronización).
 
 ## Cómo continuar desde otra PC
@@ -57,9 +58,17 @@ npm run dev          # arranca en http://localhost:8080/
 ## Estado actual (última actualización)
 
 - ✅ Reservas (crear, ver, editar, eliminar), disponibilidad por hora y por modelo/día
-- ✅ Panel admin en `/gestion` con PIN, buscador, filtros, contadores, detalles, CRUD de modelos
-- ✅ Fotos de modelos (URL o subida local a Supabase Storage)
+- ✅ Panel admin en `/gestion` con **Supabase Auth** (email/contraseña), buscador, filtros, contadores, detalles, CRUD de modelos
+- ✅ Fotos de modelos (URL o subida local a Supabase Storage, solo admins pueden subir)
 - ✅ PDF de reserva descargable
 - ✅ SEO (schema.org, página /aeropuerto)
-- ✅ Migraciones aplicadas hasta: editar/eliminar reservas + candado PIN simplificado
-- ⏳ Pendiente: decidir plataforma de despliegue (Lovable vs propio hosting)
+- ✅ Tests (`npm test`) y verificación de tipos (`npm run typecheck`)
+- ⏳ Pendiente: aplicar la migración `20260901060000_auth_admin.sql` en Lovable y crear el usuario admin (ver abajo)
+
+## Migración a Supabase Auth (pasos en el dashboard)
+
+1. Supabase → **Authentication → Users → Add user**: crear el admin (email + contraseña fuerte).
+2. Copiar el **UID** del usuario creado.
+3. Lovable → **SQL editor**: pegar y correr `supabase/migrations/20260901060000_auth_admin.sql`.
+4. En el mismo editor, correr: `INSERT INTO public.admins (user_id) VALUES ('<UID-del-paso-2>');`
+5. Entrar a `/gestion` con el email y la contraseña. El PIN antiguo queda inservible (bien).

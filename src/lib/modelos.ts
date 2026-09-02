@@ -22,7 +22,7 @@ export async function listarModelos(): Promise<Modelo[]> {
   return (data as Modelo[]) ?? [];
 }
 
-/** Crea o actualiza un modelo (p_id null = nuevo). Requiere PIN admin. */
+/** Crea o actualiza un modelo (p_id null = nuevo). Requiere sesion de admin. */
 export async function guardarModelo(input: {
   id: string | null;
   nombre: string;
@@ -32,7 +32,6 @@ export async function guardarModelo(input: {
   anios: string;
   descripcion: string;
   activo: boolean;
-  pin: string;
   imagen_url?: string;
   unidades_dia?: number;
 }): Promise<string> {
@@ -45,7 +44,6 @@ export async function guardarModelo(input: {
     p_anios: input.anios,
     p_descripcion: input.descripcion,
     p_activo: input.activo,
-    p_pin: input.pin,
     p_imagen_url: input.imagen_url || undefined,
     p_unidades_dia: input.unidades_dia ?? 2,
   });
@@ -54,9 +52,9 @@ export async function guardarModelo(input: {
   return (row?.id as string) ?? "";
 }
 
-/** Desactiva un modelo (activo = false). Requiere PIN admin. */
-export async function eliminarModelo(id: string, pin: string): Promise<void> {
-  const { error } = await supabase.rpc("eliminar_modelo", { p_id: id, p_pin: pin });
+/** Desactiva un modelo (activo = false). Requiere sesion de admin. */
+export async function eliminarModelo(id: string): Promise<void> {
+  const { error } = await supabase.rpc("eliminar_modelo", { p_id: id });
   if (error) throw new Error(error.message);
 }
 

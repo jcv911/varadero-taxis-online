@@ -1,11 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 
-export type EstadoReserva =
-  | "pendiente"
-  | "confirmada"
-  | "en_camino"
-  | "completada"
-  | "cancelada";
+export type EstadoReserva = "pendiente" | "confirmada" | "en_camino" | "completada" | "cancelada";
 
 export type Reserva = {
   codigo: string;
@@ -116,19 +111,18 @@ export async function horariosOcupados(fecha: string): Promise<string[]> {
 }
 
 /**
- * Lista todas las reservas validando el PIN de admin.
- * Devuelve la lista completa; lanza un Error si el PIN es incorrecto.
+ * Lista todas las reservas. Requiere sesion de admin (Supabase Auth);
+ * la RPC valida membresia en la tabla admins en el servidor.
  */
-export async function listarReservas(pin: string): Promise<Reserva[]> {
-  const { data, error } = await supabase.rpc("listar_reservas", { p_pin: pin });
+export async function listarReservas(): Promise<Reserva[]> {
+  const { data, error } = await supabase.rpc("listar_reservas");
   if (error) throw new Error(error.message);
   return (data as Reserva[]) ?? [];
 }
 
-/** Cambia el estado de una reserva validando el PIN de admin. */
-export async function actualizarEstado(pin: string, codigo: string, estado: string) {
+/** Cambia el estado de una reserva. Requiere sesion de admin. */
+export async function actualizarEstado(codigo: string, estado: string) {
   const { data, error } = await supabase.rpc("actualizar_estado", {
-    p_pin: pin,
     p_codigo: normalizarCodigo(codigo),
     p_estado: estado,
   });
@@ -138,9 +132,8 @@ export async function actualizarEstado(pin: string, codigo: string, estado: stri
   return row as { codigo: string; estado: string; updated_at: string };
 }
 
-/** Edita los datos de una reserva validando el PIN de admin (revalida disponibilidad). */
+/** Edita los datos de una reserva (revalida disponibilidad). Requiere sesion de admin. */
 export async function editarReserva(
-  pin: string,
   codigo: string,
   input: {
     nombre: string;
@@ -155,7 +148,6 @@ export async function editarReserva(
   },
 ): Promise<Reserva> {
   const { data, error } = await supabase.rpc("editar_reserva", {
-    p_pin: pin,
     p_codigo: normalizarCodigo(codigo),
     p_nombre: input.nombre,
     p_fecha: input.fecha,
@@ -173,10 +165,9 @@ export async function editarReserva(
   return row as Reserva;
 }
 
-/** Elimina fisicamente una reserva validando el PIN de admin. */
-export async function eliminarReserva(pin: string, codigo: string): Promise<void> {
+/** Elimina fisicamente una reserva. Requiere sesion de admin. */
+export async function eliminarReserva(codigo: string): Promise<void> {
   const { data, error } = await supabase.rpc("eliminar_reserva", {
-    p_pin: pin,
     p_codigo: normalizarCodigo(codigo),
   });
   if (error) throw new Error(error.message);
