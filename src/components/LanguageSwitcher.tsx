@@ -9,7 +9,11 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
   ];
 
   return (
-    <div className={`flex items-center gap-1 ${className}`} role="group" aria-label="Idioma / Language">
+    <div
+      className={`flex items-center gap-1 ${className}`}
+      role="group"
+      aria-label="Idioma / Language"
+    >
       {opciones.map((o) => {
         const activo = lang === o.id;
         return (

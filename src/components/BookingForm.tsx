@@ -81,7 +81,11 @@ export function BookingForm() {
       // Al cambiar de dia la hora elegida deja de ser valida.
       ...(field === "fecha" ? { hora: "" } : null),
     }));
-    setErrors((prev) => ({ ...prev, [field]: undefined, ...(field === "fecha" ? { hora: undefined } : null) }));
+    setErrors((prev) => ({
+      ...prev,
+      [field]: undefined,
+      ...(field === "fecha" ? { hora: undefined } : null),
+    }));
   };
 
   // Horas que ya alcanzaron su capacidad en la BD para la fecha elegida.
@@ -124,7 +128,8 @@ export function BookingForm() {
       mapa[m.nombre] = { pax: m.pasajeros, maletas: m.maletas, precio: m.precio };
     }
     for (const [nombre, info] of Object.entries(FLEET)) {
-      if (!mapa[nombre]) mapa[nombre] = { pax: info.pax, maletas: info.maletas, precio: info.precio };
+      if (!mapa[nombre])
+        mapa[nombre] = { pax: info.pax, maletas: info.maletas, precio: info.precio };
     }
     return mapa;
   }, [modelos]);
@@ -137,7 +142,10 @@ export function BookingForm() {
     [modelosActivos],
   );
 
-  const slots = useMemo(() => getSlotsForDate(values.fecha, horasOcupadas), [values.fecha, horasOcupadas]);
+  const slots = useMemo(
+    () => getSlotsForDate(values.fecha, horasOcupadas),
+    [values.fecha, horasOcupadas],
+  );
   const availableSlots = useMemo(() => slots.filter((s) => s.available), [slots]);
 
   // Aviso no bloqueante: maletas superan la capacidad del modelo elegido.
@@ -161,16 +169,28 @@ export function BookingForm() {
           nombre: z
             .string()
             .trim()
-            .min(2, { message: es ? "Escribe tu nombre (minimo 2 caracteres)" : "Enter your name (at least 2 characters)" })
-            .max(80, { message: es ? "El nombre debe tener menos de 80 caracteres" : "Name must be under 80 characters" }),
+            .min(2, {
+              message: es
+                ? "Escribe tu nombre (minimo 2 caracteres)"
+                : "Enter your name (at least 2 characters)",
+            })
+            .max(80, {
+              message: es
+                ? "El nombre debe tener menos de 80 caracteres"
+                : "Name must be under 80 characters",
+            }),
           fecha: z
             .string()
             .trim()
-            .regex(/^\d{4}-\d{2}-\d{2}$/, { message: es ? "Selecciona una fecha valida" : "Select a valid date" }),
+            .regex(/^\d{4}-\d{2}-\d{2}$/, {
+              message: es ? "Selecciona una fecha valida" : "Select a valid date",
+            }),
           hora: z
             .string()
             .trim()
-            .regex(/^\d{2}:\d{2}$/, { message: es ? "Selecciona una hora valida" : "Select a valid time" }),
+            .regex(/^\d{2}:\d{2}$/, {
+              message: es ? "Selecciona una hora valida" : "Select a valid time",
+            }),
           recogida: z
             .string()
             .trim()
@@ -185,7 +205,9 @@ export function BookingForm() {
             .number()
             .int({ message: es ? "Numero de pasajeros invalido" : "Invalid passenger number" })
             .min(1, { message: es ? "Minimo 1 pasajero" : "At least 1 passenger" })
-            .max(4, { message: es ? "Maximo 4 pasajeros por auto" : "Maximum 4 passengers per car" }),
+            .max(4, {
+              message: es ? "Maximo 4 pasajeros por auto" : "Maximum 4 passengers per car",
+            }),
           maletas: z.coerce
             .number()
             .int({ message: es ? "Numero de maletas invalido" : "Invalid suitcase number" })
@@ -197,18 +219,28 @@ export function BookingForm() {
             .trim()
             .optional()
             .refine((v) => !v || v.replace(/\D/g, "").length >= 6, {
-              message: es ? "Telefono invalido (minimo 6 digitos)" : "Invalid phone (at least 6 digits)",
+              message: es
+                ? "Telefono invalido (minimo 6 digitos)"
+                : "Invalid phone (at least 6 digits)",
             }),
-          notas: z.string().trim().max(400, { message: es ? "Maximo 400 caracteres" : "Maximum 400 characters" }).optional(),
+          notas: z
+            .string()
+            .trim()
+            .max(400, { message: es ? "Maximo 400 caracteres" : "Maximum 400 characters" })
+            .optional(),
         })
         .refine((data) => isSlotAvailable(data.fecha, data.hora, horasOcupadas), {
           path: ["hora"],
-          message: es ? "Ese horario ya no esta disponible, elige otro" : "That time is no longer available, pick another",
+          message: es
+            ? "Ese horario ya no esta disponible, elige otro"
+            : "That time is no longer available, pick another",
         })
         // Sin disponibilidad del modelo para esa fecha (cupo diario).
         .refine(() => !sinDisponibilidadDia, {
           path: ["modelo"],
-          message: es ? "Este modelo no tiene disponibilidad ese dia" : "This model is not available that day",
+          message: es
+            ? "Este modelo no tiene disponibilidad ese dia"
+            : "This model is not available that day",
         })
         // Los pasajeros no pueden superar la capacidad del modelo elegido (bloquea).
         .superRefine((data, ctx) => {
@@ -218,7 +250,9 @@ export function BookingForm() {
             ctx.addIssue({
               code: "custom",
               path: ["pasajeros"],
-              message: es ? `Este modelo admite maximo ${paxMax} pasajeros` : `This model holds up to ${paxMax} passengers`,
+              message: es
+                ? `Este modelo admite maximo ${paxMax} pasajeros`
+                : `This model holds up to ${paxMax} passengers`,
             });
           }
         }),
@@ -303,9 +337,7 @@ export function BookingForm() {
             {t("conf.copiar")}
           </button>
         </div>
-        <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">
-          {t("conf.guardar")}
-        </p>
+        <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">{t("conf.guardar")}</p>
 
         <dl className="mx-auto mt-8 grid max-w-lg gap-x-6 gap-y-3 rounded-2xl border border-border bg-muted p-5 text-left sm:grid-cols-2">
           <Dato label={t("seg.dato.recogida")} value={d.recogida} />

@@ -55,8 +55,8 @@ export const Route = createFileRoute("/")({
         { title: TITLE },
         { name: "description", content: DESCRIPTION },
         { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
+        { property: "og:description", content: DESCRIPTION },
+        { property: "og:type", content: "website" },
         { property: "og:locale", content: es ? "es_ES" : "en_US" },
         { name: "twitter:card", content: "summary_large_image" },
       ],
@@ -110,19 +110,19 @@ function Index() {
             TAXI<span className="text-primary">VARADERO</span>
           </span>
           <div className="flex items-center gap-3">
-          <LanguageSwitcher />
-          <Link
-            to="/seguimiento"
-            className="rounded-full border border-ink-foreground/40 px-5 py-2 text-sm font-semibold text-ink-foreground backdrop-blur-sm"
-          >
-            {t("nav.seguimiento")}
-          </Link>
-          <a
-            href="#reservar"
-            className="sun-gradient rounded-full px-5 py-2 text-sm font-semibold text-primary-foreground shadow-lift"
-          >
-            {t("nav.reservar")}
-          </a>
+            <LanguageSwitcher />
+            <Link
+              to="/seguimiento"
+              className="rounded-full border border-ink-foreground/40 px-5 py-2 text-sm font-semibold text-ink-foreground backdrop-blur-sm"
+            >
+              {t("nav.seguimiento")}
+            </Link>
+            <a
+              href="#reservar"
+              className="sun-gradient rounded-full px-5 py-2 text-sm font-semibold text-primary-foreground shadow-lift"
+            >
+              {t("nav.reservar")}
+            </a>
           </div>
         </nav>
       </header>
@@ -171,9 +171,7 @@ function Index() {
       </section>
       <section id="flota" className="mx-auto max-w-6xl px-5 py-20">
         <h2 className="text-4xl sm:text-5xl">{t("flota.title")}</h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          {t("flota.subtitle")}
-        </p>
+        <p className="mt-3 max-w-2xl text-muted-foreground">{t("flota.subtitle")}</p>
         {flota.length === 0 ? (
           <p className="mt-10 rounded-2xl border border-border bg-muted p-5 text-sm">
             {t("flota.vacio")}
@@ -203,7 +201,9 @@ function Index() {
                   />
                 ) : (
                   <div className="flex h-52 w-full items-center justify-center bg-muted">
-                    <span className="font-display text-3xl text-muted-foreground">{car.nombre}</span>
+                    <span className="font-display text-3xl text-muted-foreground">
+                      {car.nombre}
+                    </span>
                   </div>
                 )}
                 <div className="p-6">
@@ -218,7 +218,9 @@ function Index() {
                     {car.descripcion || t("flota.traslados")}
                   </p>
                   <p className="mt-5 font-display text-2xl text-secondary">
-                    {car.precio != null ? t("flota.desde", { precio: car.precio }) : t("flota.consultar")}
+                    {car.precio != null
+                      ? t("flota.desde", { precio: car.precio })
+                      : t("flota.consultar")}
                   </p>
                 </div>
               </article>
@@ -242,9 +244,7 @@ function Index() {
       </section>
       <section className="mx-auto max-w-6xl px-5 py-20">
         <h2 className="text-4xl sm:text-5xl">{t("rutas.title")}</h2>
-        <p className="mt-3 text-muted-foreground">
-          {t("rutas.subtitle")}
-        </p>
+        <p className="mt-3 text-muted-foreground">{t("rutas.subtitle")}</p>
         <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
           {routes.map((r, i) => (
             <div
@@ -266,12 +266,8 @@ function Index() {
       </section>
       <section id="reservar" className="mx-auto max-w-6xl px-5 pb-24">
         <div className="sun-gradient rounded-3xl p-8 shadow-lift sm:p-12">
-          <h2 className="text-4xl text-primary-foreground sm:text-5xl">
-            {t("reservar.title")}
-          </h2>
-          <p className="mt-3 max-w-xl text-primary-foreground/80">
-            {t("reservar.subtitle")}
-          </p>
+          <h2 className="text-4xl text-primary-foreground sm:text-5xl">{t("reservar.title")}</h2>
+          <p className="mt-3 max-w-xl text-primary-foreground/80">{t("reservar.subtitle")}</p>
           <div className="mt-8 rounded-2xl bg-card p-6 shadow-lift sm:p-8">
             <BookingForm />
           </div>

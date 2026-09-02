@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { consultarReserva, estadoInfo, normalizarCodigo, PASOS, type Reserva } from "@/lib/reservas";
+import {
+  consultarReserva,
+  estadoInfo,
+  normalizarCodigo,
+  PASOS,
+  type Reserva,
+} from "@/lib/reservas";
 import { descargarPdfReserva } from "@/lib/pdf";
 import { useLang } from "@/lib/i18n";
 import { todayISO } from "@/lib/availability";
@@ -101,9 +107,7 @@ function Seguimiento() {
 
       <section className="mx-auto max-w-4xl px-5 py-14">
         <h1 className="text-4xl sm:text-5xl">{t("seg.title")}</h1>
-        <p className="mt-3 max-w-xl text-muted-foreground">
-          {t("seg.subtitle")}
-        </p>
+        <p className="mt-3 max-w-xl text-muted-foreground">{t("seg.subtitle")}</p>
 
         <form onSubmit={buscar} className="mt-8 flex flex-col gap-3 sm:flex-row">
           <input
@@ -152,27 +156,29 @@ function Seguimiento() {
 
             <p className="mt-4 text-sm text-muted-foreground">{info.descripcion}</p>
 
-            {reserva.fecha === hoy && reserva.estado !== "cancelada" && reserva.estado !== "completada" && (
-              <div className="mt-5 rounded-2xl border border-primary/40 bg-primary/5 p-4">
-                <p className="text-sm font-semibold">
-                  {es
-                    ? `Tu taxi te espera hoy a las ${reserva.hora}. Puedes confirmar por WhatsApp.`
-                    : `Your taxi is waiting today at ${reserva.hora}. You can confirm on WhatsApp.`}
-                </p>
-                <a
-                  href={`https://wa.me/5358117692?text=${encodeURIComponent(
-                    es
-                      ? `Hola, confirmo mi reserva ${reserva.codigo} de hoy a las ${reserva.hora}.`
-                      : `Hi, I confirm my booking ${reserva.codigo} today at ${reserva.hora}.`,
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 inline-block rounded-full bg-ink px-5 py-2 text-sm font-semibold text-ink-foreground"
-                >
-                  {es ? "Confirmar por WhatsApp" : "Confirm on WhatsApp"}
-                </a>
-              </div>
-            )}
+            {reserva.fecha === hoy &&
+              reserva.estado !== "cancelada" &&
+              reserva.estado !== "completada" && (
+                <div className="mt-5 rounded-2xl border border-primary/40 bg-primary/5 p-4">
+                  <p className="text-sm font-semibold">
+                    {es
+                      ? `Tu taxi te espera hoy a las ${reserva.hora}. Puedes confirmar por WhatsApp.`
+                      : `Your taxi is waiting today at ${reserva.hora}. You can confirm on WhatsApp.`}
+                  </p>
+                  <a
+                    href={`https://wa.me/5358117692?text=${encodeURIComponent(
+                      es
+                        ? `Hola, confirmo mi reserva ${reserva.codigo} de hoy a las ${reserva.hora}.`
+                        : `Hi, I confirm my booking ${reserva.codigo} today at ${reserva.hora}.`,
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-block rounded-full bg-ink px-5 py-2 text-sm font-semibold text-ink-foreground"
+                  >
+                    {es ? "Confirmar por WhatsApp" : "Confirm on WhatsApp"}
+                  </a>
+                </div>
+              )}
 
             {reserva.estado !== "cancelada" && (
               <ol className="mt-6 grid gap-3 sm:grid-cols-4">

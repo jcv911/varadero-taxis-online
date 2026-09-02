@@ -127,24 +127,38 @@ bloqueResaltado(
 tituloSeccion("2. Funcionalidades del sistema");
 
 tituloSeccion("2.1 Pagina web de venta (landing)");
-viñeta("Diseno profesional con la identidad de la marca (amarillo/negro), tipografia propia y fotografia de la flota.", true);
+viñeta(
+  "Diseno profesional con la identidad de la marca (amarillo/negro), tipografia propia y fotografia de la flota.",
+  true,
+);
 viñeta("Hero con llamada a la accion clara: 'Pedir un taxi ahora'.");
-viñeta("Seccion de flota dinamica: los autos (C200, B180, GLA180) se muestran con foto, capacidad, anios y precio desde.");
+viñeta(
+  "Seccion de flota dinamica: los autos (C200, B180, GLA180) se muestran con foto, capacidad, anios y precio desde.",
+);
 viñeta("Rutas y tarifas orientativas para que el cliente vea precios antes de reservar.");
 viñeta("Preguntas frecuentes, confianza y datos de contacto (WhatsApp y email).");
 
 tituloSeccion("2.2 Formulario de reserva inteligente");
 viñeta("El cliente elige fecha, hora y modelo en 2 minutos.", true);
 viñeta("Disponibilidad REAL: se marcan los horarios ocupados y se bloquea la sobreventa.");
-viñeta("Cada modelo muestra su capacidad (pasajeros y maletas) y valida al instante si el cliente la supera.");
-viñeta("Aviso amable si un modelo ya no tiene cupo ese dia, ofreciendo alternativas o contacto por WhatsApp.");
+viñeta(
+  "Cada modelo muestra su capacidad (pasajeros y maletas) y valida al instante si el cliente la supera.",
+);
+viñeta(
+  "Aviso amable si un modelo ya no tiene cupo ese dia, ofreciendo alternativas o contacto por WhatsApp.",
+);
 viñeta("Genera un numero de reserva unico (ej. VRD-A7K2PX) al confirmar.");
 
 tituloSeccion("2.3 Confirmacion y seguimiento del cliente");
-viñeta("Pantalla de confirmacion con el codigo en grande, boton para copiarlo y resumen completo.", true);
+viñeta(
+  "Pantalla de confirmacion con el codigo en grande, boton para copiarlo y resumen completo.",
+  true,
+);
 viñeta("Descarga de PDF de la reserva listo para presentar al chofer.");
 viñeta("Apertura directa de WhatsApp con el resumen de la reserva.");
-viñeta("Pagina de seguimiento: el cliente escribe su codigo y ve el estado del viaje (pendiente, confirmada, en camino, completada).");
+viñeta(
+  "Pagina de seguimiento: el cliente escribe su codigo y ve el estado del viaje (pendiente, confirmada, en camino, completada).",
+);
 
 tituloSeccion("2.4 Panel de administracion privado");
 viñeta("Acceso protegido con PIN, ruta oculta y candado anti fuerza bruta.", true);
@@ -157,14 +171,18 @@ viñeta("Detalle expandible con todos los datos de cada reserva.");
 
 tituloSeccion("2.5 Gestion de la flota (sin tocar codigo)");
 viñeta("El empresario crea, edita y desactiva modelos desde el panel.", true);
-viñeta("Cada modelo define: nombre, pasajeros, maletas, precio, anios, descripcion y unidades disponibles por dia.");
+viñeta(
+  "Cada modelo define: nombre, pasajeros, maletas, precio, anios, descripcion y unidades disponibles por dia.",
+);
 viñeta("Fotos de los autos: se cargan desde el panel (archivo local o URL).");
 viñeta("Los cambios se reflejan al instante en la web y en el formulario.");
 
 tituloSeccion("2.6 Comunicacion y marketing");
 viñeta("WhatsApp integrado en todo el flujo (numero real configurable).", true);
 viñeta("PDF de reserva descargable con los colores de la marca.");
-viñeta("Optimizacion SEO: aparece en Google al buscar 'taxi varadero', 'traslado aeropuerto varadero', etc.");
+viñeta(
+  "Optimizacion SEO: aparece en Google al buscar 'taxi varadero', 'traslado aeropuerto varadero', etc.",
+);
 viñeta("Pagina especifica para traslados desde el aeropuerto Juan Gualberto Gomez (VRA).");
 viñeta("Esquema schema.org para que Google muestre el negocio con datos enriquecidos.");
 
@@ -177,7 +195,10 @@ bloqueResaltado(
   "Autoservicio total: el negocio se gestiona desde el panel, sin depender de un programador para el dia a dia.",
 );
 
-viñeta("Reduce llamadas y errores: el cliente reserva solo y recibe confirmacion automatica.", true);
+viñeta(
+  "Reduce llamadas y errores: el cliente reserva solo y recibe confirmacion automatica.",
+  true,
+);
 viñeta("Evita la sobreventa: el sistema controla horarios y unidades por dia de cada auto.");
 viñeta("Mas reservas: web optimizada para Google y diseno que transmite confianza.");
 viñeta("Seguimiento profesional: el cliente ve el estado de su viaje y eso genera seguridad.");
@@ -214,24 +235,49 @@ parrafo(
 );
 
 tituloSeccion("Nivel 1 - Alto impacto (lo que el cliente nota)");
-viñeta("Multi-idioma (ingles primero, luego frances/italiano/aleman): el turista en Cuba es mayoritariamente internacional. Un selector de idioma (ES/EN) duplica el mercado alcanzable y es de los cambios mas rentables.", true);
-viñeta("Precio calculado por ruta, no solo 'desde': hoy el precio es orientativo por modelo. Un sistema real calcula la tarifa segun origen-destino, distancia, modelo y pasajeros. El cliente ve el precio cerrado antes de reservar, lo que aumenta la conversion. Requiere una tabla de rutas y tarifas gestionable desde el panel.");
-viñeta("Recordatorios automaticos: al cliente un mensaje el dia antes del viaje ('Tu taxi te espera manana a las 15:00'), lo que reduce los no-show. Al administrador, una notificacion al instante cuando entra una reserva nueva, sin tener que entrar al panel.");
-viñeta("Confirmacion por email: ademas de WhatsApp, un email con el detalle y el PDF adjunto es el estandar mundial y transmite mas profesionalidad al turista.");
+viñeta(
+  "Multi-idioma (ingles primero, luego frances/italiano/aleman): el turista en Cuba es mayoritariamente internacional. Un selector de idioma (ES/EN) duplica el mercado alcanzable y es de los cambios mas rentables.",
+  true,
+);
+viñeta(
+  "Precio calculado por ruta, no solo 'desde': hoy el precio es orientativo por modelo. Un sistema real calcula la tarifa segun origen-destino, distancia, modelo y pasajeros. El cliente ve el precio cerrado antes de reservar, lo que aumenta la conversion. Requiere una tabla de rutas y tarifas gestionable desde el panel.",
+);
+viñeta(
+  "Recordatorios automaticos: al cliente un mensaje el dia antes del viaje ('Tu taxi te espera manana a las 15:00'), lo que reduce los no-show. Al administrador, una notificacion al instante cuando entra una reserva nueva, sin tener que entrar al panel.",
+);
+viñeta(
+  "Confirmacion por email: ademas de WhatsApp, un email con el detalle y el PDF adjunto es el estandar mundial y transmite mas profesionalidad al turista.",
+);
 
 tituloSeccion("Nivel 2 - Diferenciador (pone al servicio por delante)");
-viñeta("Pago de senal o deposito online (PayPal o cripto, comun en Cuba): un pequeno adelanto al reservar reduce las reservas fantasma y convierte la consulta en negocio real. Es la mejora mas sensible de implementar, pero la de mayor retorno.", true);
-viñeta("Reserva de ida y vuelta / traslado de regreso: muchos turistas quieren aeropuerto-hotel-aeropuerto en una sola reserva. Hoy el sistema maneja una sola via.");
-viñeta("Autoservicio del cliente (cancelar o editar su reserva con su codigo, sin llamar): reduce el trabajo administrativo.");
-viñeta("Resenas y testimonios (Google Reviews y testimonios en la web): deciden al cliente indeciso y mejoran el posicionamiento.");
-viñeta("Autocompletar direcciones con mapas (Google Places): escribe el destino con sugerencias, mas comodo y con menos errores.");
+viñeta(
+  "Pago de senal o deposito online (PayPal o cripto, comun en Cuba): un pequeno adelanto al reservar reduce las reservas fantasma y convierte la consulta en negocio real. Es la mejora mas sensible de implementar, pero la de mayor retorno.",
+  true,
+);
+viñeta(
+  "Reserva de ida y vuelta / traslado de regreso: muchos turistas quieren aeropuerto-hotel-aeropuerto en una sola reserva. Hoy el sistema maneja una sola via.",
+);
+viñeta(
+  "Autoservicio del cliente (cancelar o editar su reserva con su codigo, sin llamar): reduce el trabajo administrativo.",
+);
+viñeta(
+  "Resenas y testimonios (Google Reviews y testimonios en la web): deciden al cliente indeciso y mejoran el posicionamiento.",
+);
+viñeta(
+  "Autocompletar direcciones con mapas (Google Places): escribe el destino con sugerencias, mas comodo y con menos errores.",
+);
 
 tituloSeccion("Nivel 3 - Ampliacion (cuando el negocio crezca)");
-viñeta("Analitica (Google Analytics): saber de donde vienen las reservas (Google, WhatsApp, directo) para invertir donde mas rinde.", true);
+viñeta(
+  "Analitica (Google Analytics): saber de donde vienen las reservas (Google, WhatsApp, directo) para invertir donde mas rinde.",
+  true,
+);
 viñeta("Politica de cancelacion clara y FAQ publica.");
 viñeta("Multi-moneda (USD / EUR / MLC) segun el cliente.");
 viñeta("Panel para choferes: cada conductor ve sus viajes del dia.");
-viñeta("GPS en tiempo real en la pagina de seguimiento (muy atractivo, pero requiere hardware o integracion de ubicacion).");
+viñeta(
+  "GPS en tiempo real en la pagina de seguimiento (muy atractivo, pero requiere hardware o integracion de ubicacion).",
+);
 viñeta("Programa de referidos: el cliente que trae a otro cliente recibe un beneficio.");
 
 bloqueResaltado(

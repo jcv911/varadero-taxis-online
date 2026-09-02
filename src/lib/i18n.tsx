@@ -90,7 +90,8 @@ const ES: Dict = {
   "conf.titulo": "Tu numero de reserva",
   "conf.copiar": "Copiar",
   "conf.copiado": "Codigo copiado",
-  "conf.guardar": "Guarda este numero: con el puedes consultar el estado de tu traslado en cualquier momento.",
+  "conf.guardar":
+    "Guarda este numero: con el puedes consultar el estado de tu traslado en cualquier momento.",
   "conf.verEstado": "Ver estado de la reserva",
   "conf.descargarPDF": "Descargar PDF",
   "conf.whatsapp": "Enviar por WhatsApp",
@@ -98,11 +99,13 @@ const ES: Dict = {
   "conf.registrada": "Reserva {codigo} registrada",
   // Seguimiento
   "seg.title": "Seguimiento de tu reserva",
-  "seg.subtitle": "Escribe el numero que recibiste al reservar (formato VRD-XXXXXX) y verifica en que estado esta tu traslado.",
+  "seg.subtitle":
+    "Escribe el numero que recibiste al reservar (formato VRD-XXXXXX) y verifica en que estado esta tu traslado.",
   "seg.ph": "VRD-XXXXXX",
   "seg.consultar": "Consultar",
   "seg.buscando": "Buscando tu reserva...",
-  "seg.noEncontrada": "No encontramos ninguna reserva con ese numero. Revisa que este completo, incluido el prefijo VRD-.",
+  "seg.noEncontrada":
+    "No encontramos ninguna reserva con ese numero. Revisa que este completo, incluido el prefijo VRD-.",
   "seg.error": "Hubo un problema al consultar. Intenta de nuevo en unos segundos.",
   "seg.numero": "Numero de reserva",
   "seg.dato.pasajero": "Pasajero",
@@ -133,7 +136,8 @@ const ES: Dict = {
     "A diferencia del taxi estatal, reservas tu coche con antelacion y el precio queda cerrado antes de subir. Ideal para llegar tranquilo tras el vuelo.",
   "aero.tarifas.title": "Tarifas desde el aeropuerto",
   "aero.cta.title": "Reserva tu taxi al aeropuerto Varadero",
-  "aero.cta.subtitle": "Cuentanos tu vuelo y te confirmamos al instante. Precio cerrado, sin sorpresas.",
+  "aero.cta.subtitle":
+    "Cuentanos tu vuelo y te confirmamos al instante. Precio cerrado, sin sorpresas.",
   "aero.reservar": "Reservar ahora",
   "aero.whatsapp": "WhatsApp +53 5 811 7692",
 };
@@ -174,7 +178,8 @@ const EN: Dict = {
   // Perks
   "perks.title": "Why choose our private taxi in Varadero",
   "perks.1.t": "Real air conditioning",
-  "perks.1.d": "Mercedes-Benz 2015-2018 fleet with climate control that handles the Caribbean heat.",
+  "perks.1.d":
+    "Mercedes-Benz 2015-2018 fleet with climate control that handles the Caribbean heat.",
   "perks.2.t": "Fixed price",
   "perks.2.d": "Agreed fare before you get in. No meter surprises or detours.",
   "perks.3.t": "Local driver",
@@ -232,11 +237,13 @@ const EN: Dict = {
   "conf.registrada": "Booking {codigo} registered",
   // Seguimiento
   "seg.title": "Track your booking",
-  "seg.subtitle": "Enter the number you received when booking (format VRD-XXXXXX) to check your transfer status.",
+  "seg.subtitle":
+    "Enter the number you received when booking (format VRD-XXXXXX) to check your transfer status.",
   "seg.ph": "VRD-XXXXXX",
   "seg.consultar": "Check",
   "seg.buscando": "Searching your booking...",
-  "seg.noEncontrada": "We could not find a booking with that number. Check that it is complete, including the VRD- prefix.",
+  "seg.noEncontrada":
+    "We could not find a booking with that number. Check that it is complete, including the VRD- prefix.",
   "seg.error": "There was a problem checking. Try again in a few seconds.",
   "seg.numero": "Booking number",
   "seg.dato.pasajero": "Passenger",

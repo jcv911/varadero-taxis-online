@@ -5,6 +5,7 @@ Guía para **levantar, desarrollar y hacer backup** del proyecto. Léela complet
 ## ¿Qué es este proyecto?
 
 Web de marketing + reservas de taxis Mercedes-Benz en Varadero, Cuba. Stack:
+
 - **Frontend**: React 19 + TanStack Start/Router/Query + Tailwind v4 + shadcn/ui
 - **Backend**: Supabase (PostgreSQL) — la base de datos y las fotos viven en la nube, no en este disco
 - **Build**: Vite 8 / Nitro (deploy a Cloudflare/Lovable)
@@ -21,17 +22,17 @@ npm run dev          # arranca en http://localhost:8080/
 
 ## Estructura importante
 
-| Ruta | Qué es |
-|---|---|
-| `src/routes/index.tsx` | Landing principal |
-| `src/routes/gestion.tsx` | **Panel admin** (ruta oculta `/gestion`, login email/contraseña vía Supabase Auth) |
-| `src/routes/seguimiento.tsx` | Tracker del cliente (`/seguimiento?codigo=VRD-...`) |
-| `src/routes/aeropuerto.tsx` | Página SEO de aeropuerto |
-| `src/components/BookingForm.tsx` | Formulario de reserva |
-| `src/lib/modelos.ts`, `reservas.ts` | Clientes de Supabase (RPC) |
-| `src/lib/auth.ts` | Login/logout del admin (Supabase Auth) |
-| `src/lib/pdf.ts` | Generador de PDF de reserva |
-| `supabase/migrations/*.sql` | Migraciones SQL (se aplican en Lovable) |
+| Ruta                                | Qué es                                                                             |
+| ----------------------------------- | ---------------------------------------------------------------------------------- |
+| `src/routes/index.tsx`              | Landing principal                                                                  |
+| `src/routes/gestion.tsx`            | **Panel admin** (ruta oculta `/gestion`, login email/contraseña vía Supabase Auth) |
+| `src/routes/seguimiento.tsx`        | Tracker del cliente (`/seguimiento?codigo=VRD-...`)                                |
+| `src/routes/aeropuerto.tsx`         | Página SEO de aeropuerto                                                           |
+| `src/components/BookingForm.tsx`    | Formulario de reserva                                                              |
+| `src/lib/modelos.ts`, `reservas.ts` | Clientes de Supabase (RPC)                                                         |
+| `src/lib/auth.ts`                   | Login/logout del admin (Supabase Auth)                                             |
+| `src/lib/pdf.ts`                    | Generador de PDF de reserva                                                        |
+| `supabase/migrations/*.sql`         | Migraciones SQL (se aplican en Lovable)                                            |
 
 ## El flujo de trabajo (IMPORTANTE)
 
@@ -65,10 +66,14 @@ npm run dev          # arranca en http://localhost:8080/
 - ✅ Tests (`npm test`) y verificación de tipos (`npm run typecheck`)
 - ⏳ Pendiente: aplicar la migración `20260901060000_auth_admin.sql` en Lovable y crear el usuario admin (ver abajo)
 
-## Migración a Supabase Auth (pasos en el dashboard)
+## Migración a Supabase Auth — SOLO FALTA ESTO (pasos manuales)
 
-1. Supabase → **Authentication → Users → Add user**: crear el admin (email + contraseña fuerte).
-2. Copiar el **UID** del usuario creado.
-3. Lovable → **SQL editor**: pegar y correr `supabase/migrations/20260901060000_auth_admin.sql`.
-4. En el mismo editor, correr: `INSERT INTO public.admins (user_id) VALUES ('<UID-del-paso-2>');`
-5. Entrar a `/gestion` con el email y la contraseña. El PIN antiguo queda inservible (bien).
+> Todo lo demás ya está hecho y verificado (código, migración SQL, tests, build).
+> **El panel `/gestion` no funcionará hasta completar estos 4 pasos.**
+
+- [ ] **1.** Supabase → **Authentication → Users → Add user**: crear el admin (email + contraseña fuerte). Copiar el **UID** que aparece en la lista de usuarios.
+- [ ] **2.** Lovable → **SQL editor** → New query → pegar TODO el contenido de `supabase/migrations/20260901060000_auth_admin.sql` → **Run**.
+- [ ] **3.** En otra query: `INSERT INTO public.admins (user_id) VALUES ('UID-del-paso-1');` → **Run**.
+- [ ] **4.** Entrar a `/gestion` con el email y contraseña → verificar que carga reservas y modelos.
+
+Al terminar, borrar esta checklist y quitar el "⏳ Pendiente" de abajo.

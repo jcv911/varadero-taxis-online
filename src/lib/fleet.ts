@@ -13,7 +13,7 @@ export type ModeloInfo = {
 };
 
 export const FLEET: Record<string, ModeloInfo> = {
-  "Cualquiera": { pax: 4, maletas: 4, precio: null },
+  Cualquiera: { pax: 4, maletas: 4, precio: null },
   "Mercedes-Benz C200": { pax: 4, maletas: 3, precio: 25 },
   "Mercedes-Benz B180": { pax: 4, maletas: 4, precio: 22 },
   "Mercedes-Benz GLA180": { pax: 4, maletas: 4, precio: 30 },

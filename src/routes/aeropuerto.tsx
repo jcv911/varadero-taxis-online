@@ -85,25 +85,17 @@ function Aeropuerto() {
         <p className="text-xs font-semibold uppercase tracking-[0.35em] text-primary">
           {t("aero.tagline")}
         </p>
-        <h1 className="mt-2 text-4xl leading-tight sm:text-6xl">
-          {t("aero.title")}
-        </h1>
-        <p className="mt-4 max-w-2xl text-muted-foreground">
-          {t("aero.subtitle")}
-        </p>
+        <h1 className="mt-2 text-4xl leading-tight sm:text-6xl">{t("aero.title")}</h1>
+        <p className="mt-4 max-w-2xl text-muted-foreground">{t("aero.subtitle")}</p>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-border bg-card p-6 shadow-lift">
             <h2 className="text-2xl">{t("aero.c1.title")}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t("aero.c1.text")}
-            </p>
+            <p className="mt-2 text-sm text-muted-foreground">{t("aero.c1.text")}</p>
           </div>
           <div className="rounded-2xl border border-border bg-card p-6 shadow-lift">
             <h2 className="text-2xl">{t("aero.c2.title")}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t("aero.c2.text")}
-            </p>
+            <p className="mt-2 text-sm text-muted-foreground">{t("aero.c2.text")}</p>
           </div>
         </div>
 
@@ -128,12 +120,8 @@ function Aeropuerto() {
         </div>
 
         <div className="sun-gradient mt-10 rounded-3xl p-8 shadow-lift sm:p-12">
-          <h2 className="text-3xl text-primary-foreground sm:text-4xl">
-            {t("aero.cta.title")}
-          </h2>
-          <p className="mt-3 max-w-xl text-primary-foreground/80">
-            {t("aero.cta.subtitle")}
-          </p>
+          <h2 className="text-3xl text-primary-foreground sm:text-4xl">{t("aero.cta.title")}</h2>
+          <p className="mt-3 max-w-xl text-primary-foreground/80">{t("aero.cta.subtitle")}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               to="/"
