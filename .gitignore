@@ -1,6 +1,8 @@
 # Secrets
 .env
 .env.local
+PEGAR-EN-LOVABLE.sql
+*.sql.cred
 
 # Logs
 logs

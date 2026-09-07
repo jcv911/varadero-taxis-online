@@ -64,16 +64,12 @@ npm run dev          # arranca en http://localhost:8080/
 - ✅ PDF de reserva descargable
 - ✅ SEO (schema.org, página /aeropuerto)
 - ✅ Tests (`npm test`) y verificación de tipos (`npm run typecheck`)
-- ⏳ Pendiente: aplicar la migración `20260901060000_auth_admin.sql` en Lovable y crear el usuario admin (ver abajo)
+- ✅ **Supabase Auth aplicado y funcionando**: el panel `/gestion` usa email/contraseña y las RPCs valida. con `es_admin()` (la migración `20260901060000_auth_admin.sql` y la creación del admin ya se hicieron en Lovable).
 
-## Migración a Supabase Auth — SOLO FALTA ESTO (pasos manuales)
+## Supabase Auth — ya aplicado y verificado ✅
 
-> Todo lo demás ya está hecho y verificado (código, migración SQL, tests, build).
-> **El panel `/gestion` no funcionará hasta completar estos 4 pasos.**
-
-- [ ] **1.** Supabase → **Authentication → Users → Add user**: crear el admin (email + contraseña fuerte). Copiar el **UID** que aparece en la lista de usuarios.
-- [ ] **2.** Lovable → **SQL editor** → New query → pegar TODO el contenido de `supabase/migrations/20260901060000_auth_admin.sql` → **Run**.
-- [ ] **3.** En otra query: `INSERT INTO public.admins (user_id) VALUES ('UID-del-paso-1');` → **Run**.
-- [ ] **4.** Entrar a `/gestion` con el email y contraseña → verificar que carga reservas y modelos.
-
-Al terminar, borrar esta checklist y quitar el "⏳ Pendiente" de abajo.
+> La migración a Supabase Auth (`20260901060000_auth_admin.sql`) y la creación del
+> usuario admin **ya se completaron** en el SQL editor de Lovable y se verificaron
+> de punta a punta: login del admin OK y `listar_reservas()` responde los datos.
+> El panel `/gestion` usa email + contraseña (Supabase Auth) y las RPCs validan con
+> `es_admin()`. **No queda ningún paso pendiente.**
