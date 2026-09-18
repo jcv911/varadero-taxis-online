@@ -107,9 +107,23 @@ $$;
 
 
 -- ============================================================================
--- BLOQUE 5: LIMPIAR FIRMAS VIEJAS CON PIN
+-- BLOQUE 5: LIMPIAR FIRMAS VIEJAS CON PIN Y FUNCIONES QUE CAMBIARON RETORNO
+-- PostgreSQL no permite CREATE OR REPLACE si cambia el tipo de retorno,
+-- hay que borrar primero.
 -- ============================================================================
 
+DROP FUNCTION IF EXISTS public.listar_modelos();
+DROP FUNCTION IF EXISTS public.listar_reservas();
+DROP FUNCTION IF EXISTS public.actualizar_estado(text, text);
+DROP FUNCTION IF EXISTS public.editar_reserva(text, text, date, text, text, text, integer, text, text, text);
+DROP FUNCTION IF EXISTS public.eliminar_reserva(text);
+DROP FUNCTION IF EXISTS public.guardar_modelo(uuid, text, integer, integer, integer, text, text, boolean, text, integer);
+DROP FUNCTION IF EXISTS public.eliminar_modelo(uuid);
+DROP FUNCTION IF EXISTS public.crear_reserva(text, date, text, text, text, integer, text, text);
+DROP FUNCTION IF EXISTS public.crear_reserva(text, date, text, text, text, integer, text, text, text);
+DROP FUNCTION IF EXISTS public.consultar_reserva(text);
+DROP FUNCTION IF EXISTS public.horarios_ocupados(date);
+DROP FUNCTION IF EXISTS public.disponibilidad_modelo(date);
 DROP FUNCTION IF EXISTS public.listar_reservas(text);
 DROP FUNCTION IF EXISTS public.actualizar_estado(text, text, text);
 DROP FUNCTION IF EXISTS public.editar_reserva(text, text, text, date, text, text, text, integer, text, text, text);
