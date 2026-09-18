@@ -12,6 +12,7 @@ import {
   type Reserva,
 } from "@/lib/reservas";
 import { iniciarSesion, sesionActual, cerrarSesion, type AdminUser } from "@/lib/auth";
+import { WHATSAPP_URL } from "@/lib/constants";
 import {
   Table,
   TableBody,
@@ -348,7 +349,7 @@ function Dashboard({ admin, onLogout }: { admin: AdminUser; onLogout: () => void
                     type="button"
                     onClick={() =>
                       window.open(
-                        `https://wa.me/5358117692?text=${encodeURIComponent(
+                        `${WHATSAPP_URL}?text=${encodeURIComponent(
                           reservasNuevas
                             .map(
                               (r) =>

@@ -9,8 +9,7 @@ import { FLEET } from "@/lib/fleet";
 import { disponibilidadModelo, listarModelos, type Modelo } from "@/lib/modelos";
 import { descargarPdfReserva } from "@/lib/pdf";
 import { useLang } from "@/lib/i18n";
-
-const WHATSAPP_NUMBER = "5358117692";
+import { WHATSAPP_NUMBER, WHATSAPP_URL } from "@/lib/constants";
 
 type BookingValues = {
   nombre: string;
@@ -302,7 +301,7 @@ export function BookingForm() {
     setEnviando(false);
 
     window.open(
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildResumen(values, nuevoCodigo, es))}`,
+      `${WHATSAPP_URL}?text=${encodeURIComponent(buildResumen(values, nuevoCodigo, es))}`,
       "_blank",
       "noopener,noreferrer",
     );
@@ -382,7 +381,7 @@ export function BookingForm() {
             {t("conf.descargarPDF")}
           </button>
           <a
-            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildResumen(d, codigo, es))}`}
+            href={`${WHATSAPP_URL}?text=${encodeURIComponent(buildResumen(d, codigo, es))}`}
             target="_blank"
             rel="noopener noreferrer"
             className="rounded-full border border-border bg-muted px-7 py-3 font-semibold"

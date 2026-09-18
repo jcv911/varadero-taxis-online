@@ -8,6 +8,7 @@ import { BookingForm } from "@/components/BookingForm";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { listarModelos, type Modelo } from "@/lib/modelos";
 import { useLang } from "@/lib/i18n";
+import { WHATSAPP_URL, RESERVAS_EMAIL } from "@/lib/constants";
 
 // Imagen por nombre de modelo (los que vienen con la app). Un modelo sin imagen
 // asociada muestra un placeholder generico.
@@ -273,13 +274,13 @@ function Index() {
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
             <a
-              href="https://wa.me/5358117692"
+              href={WHATSAPP_URL}
               className="rounded-full bg-ink px-7 py-3 font-semibold text-ink-foreground"
             >
               WhatsApp +53 5 811 7692
             </a>
             <a
-              href="mailto:reservas@taxivaradero.cu"
+              href={`mailto:${RESERVAS_EMAIL}`}
               className="rounded-full border border-primary-foreground/40 px-7 py-3 font-semibold text-primary-foreground"
             >
               reservas@taxivaradero.cu

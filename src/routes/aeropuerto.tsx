@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLang } from "@/lib/i18n";
+import { WHATSAPP_URL } from "@/lib/constants";
 
 const SCHEMA = {
   "@context": "https://schema.org",
@@ -70,7 +71,7 @@ function Aeropuerto() {
               {t("nav.inicio")}
             </Link>
             <a
-              href="https://wa.me/5358117692"
+              href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="sun-gradient rounded-full px-5 py-2 text-sm font-semibold text-primary-foreground shadow-lift"
@@ -131,7 +132,7 @@ function Aeropuerto() {
               {t("aero.reservar")}
             </Link>
             <a
-              href="https://wa.me/5358117692"
+              href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full border border-primary-foreground/40 px-7 py-3 font-semibold text-primary-foreground"

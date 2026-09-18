@@ -10,6 +10,7 @@ import {
 import { descargarPdfReserva } from "@/lib/pdf";
 import { useLang } from "@/lib/i18n";
 import { todayISO } from "@/lib/availability";
+import { WHATSAPP_URL } from "@/lib/constants";
 
 type Search = { codigo?: string };
 
@@ -166,7 +167,7 @@ function Seguimiento() {
                       : `Your taxi is waiting today at ${reserva.hora}. You can confirm on WhatsApp.`}
                   </p>
                   <a
-                    href={`https://wa.me/5358117692?text=${encodeURIComponent(
+                    href={`${WHATSAPP_URL}?text=${encodeURIComponent(
                       es
                         ? `Hola, confirmo mi reserva ${reserva.codigo} de hoy a las ${reserva.hora}.`
                         : `Hi, I confirm my booking ${reserva.codigo} today at ${reserva.hora}.`,
@@ -219,7 +220,7 @@ function Seguimiento() {
                 {t("seg.descargarPDF")}
               </button>
               <a
-                href={`https://wa.me/5358117692?text=${encodeURIComponent(
+                href={`${WHATSAPP_URL}?text=${encodeURIComponent(
                   `Hola, consulto por mi reserva ${reserva.codigo}`,
                 )}`}
                 target="_blank"
