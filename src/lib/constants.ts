@@ -21,4 +21,3 @@ export const MAX_DAYS_AHEAD = 90;
 /** Tiempo mínimo de antelación para reservar hoy (minutos). */
 export const MIN_LEAD_MINUTES = 60;
 
-</output>
